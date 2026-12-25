@@ -1,27 +1,35 @@
 #pragma clang section text=".text.hook"
 typedef short s16; typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
-struct S { int act, tx, ty, mode, rdown, moved, cnt, hold, prx, pry, ox, oy, bx, by, d[2], kind, n, wi;
+struct S { int act, tx, ty, mode, rdown, moved, cnt, hold, prx, pry, ox, oy, bx, by, spare[2], kind, n, wi;
            int f[2], ramp, lost, flk, near, view; u8*tgt; int a, pe, bn, qx, qy, eat, lk;
-           /* touch-only screens (gunship): boxes found, selection */ int cap, np, ph, ct, act2, wait, cx, cy, sel, keep; u8 box[24][4]; };
+           /* touch-only screens (gunship): boxes found, selection */ int cap, np, ph, ct, act2, wait, cx, cy, sel, keep; u8 box[24][4];
+           /* where the app's pen should be by now, 1/256 pixel */ int q[2], drag, sure; };
 #define st ((struct S*)STATE)
+/* A program on a computer can write the controller here instead of pretending to be a pen (see docs/DESIGN.md).
+   live: refreshed by the program, counted down by us; x,y: touch point of a pressed button, x<0 = none;
+   r: right stick, 1/256 pen pixel per game step, 3584 = all the way */
+struct M { volatile int live; volatile s16 x,y; volatile int r[2]; };
+#define pad ((struct M*)(STATE+0x120))
 #define B(a) (*(volatile u8*)(a))
 #define H(a) (*(volatile u16*)(a))
 #define W(a) (*(volatile int*)(a))
 #define LOCAL ((u8*)(0x020DA714+0xF30*B(0x020D9CB8)))
 #define OWNED H(LOCAL+0x4d2)
 #define NET (B(0x020E4A04)==14)
+#define LONG (H(0x020D8BD4)>2) /* the last game step took three screen refreshes instead of two */
 #define fdot ((int(*)(int*,int*))0x02080e7c)
 #define flen ((int(*)(int*))0x02080d78)
 #define fnorm ((void(*)(int*,int*))0x02080c38)
 #define fdiv ((int(*)(int,int))0x02080b34)
 #define fsqrt ((int(*)(int))0x02080ac8)
+#define equip ((int(*)(u8*,int,int))0x0200c5fc) /* the game's own weapon switch; 0 = not owned or no ammo */
 #define wall ((int(*)(int,int,int,int,int,int,int,int*,int,int))0x021188ec)
 /* top speeds, 1/4096 degree per game step (30 a second), before the game's own sensitivity option (1.2) */
 #define MAXX 27300
 #define MAXY 16400
 #define STOP 5120
 enum { PASS, AIM, BTN };
-enum { OTHER, SCAN, WPN, NEXT };
+enum { OTHER, SCAN, NEXT, MISS, BEAM, WPN };
 static inline int ab(int a){ return a<0?-a:a; }
 __attribute__((section(".text.hook"),naked)) void entry(void){ __asm__("b hook\n"); }
 __attribute__((section(".text.hook"),naked)) void inject(void){
@@ -62,17 +70,23 @@ static int clear(u8*me,int*o){
   q=fdiv(q-STOP,q); for(i=0;i<3;i++) d[i]=c[i]+(d[i]*q>>12);
   return !wall(0,c[0],c[1],c[2],d[0],d[1],d[2],r,1,0x4000);
 }
-/* best target near the crosshair; dir picks a side when switching */
-static u8*find(u8*me,u8*not,int dir,int lim){
-  int*c=(int*)(me+0x55c),*g=(int*)(me+0x9c); int o[3],n[3],i,k,best=lim; u8*e=me,*b=0;
+/* best target near the crosshair; to = where the stick points when switching: the nearest one that way */
+static u8*find(u8*me,u8*not,int*to,int lim){
+  int*c=(int*)(me+0x55c),*g=(int*)(me+0x9c); int o[3],n[3],i,j,k,best=to?1<<30:lim; u8*e=me,*b=0;
   for(k=0;k<250;k++){
     e=*(u8**)(e+0x14); if(e==me || (u32)e-0x02000000u>=0x400000u) break;
     if(e==not || !spot(me,e,o)) continue;
     for(i=0;i<3;i++) n[i]=o[i]-c[i];
     int q=flen(n); if(q>50<<12 || q<2000) continue;
     fnorm(n,n);
-    if(dir && (n[0]*(g[2]>>2)-n[2]*(g[0]>>2)>0)!=(dir>0)) continue;
-    i=4096-fdot(n,g)+(q>>11); /* angle first, then distance */
+    i=4096-fdot(n,g);
+    if(to){
+      if(i>lim) continue;
+      j=(n[2]*g[0]-n[0]*g[2])>>12; q=g[1]-n[1]; /* right and down of the crosshair */
+      i=j*to[0]+q*to[1]; j=ab(j*to[1]-q*to[0]);  /* along the stick, and beside it */
+      if(i<=0 || j>i+(i>>1)) continue;
+      i+=2*j;
+    } else i+=q>>11; /* angle first, then distance */
     if(i<best && clear(me,o)){ best=i; b=e; }
   }
   st->near=best; return b;
@@ -88,7 +102,7 @@ __attribute__((section(".text.hook"),used)) void aim(u8*p,int*a){
   struct S*s=st; int u[2],o[3],n[3],i,m,k; if(p!=LOCAL) return;
   if(!s->act){ s->tgt=0; return; }
   u[0]=s->f[0]*1170>>10; u[1]=s->f[1]*1365>>10;
-  if(ab(u[0])<900) s->flk=0;
+  m=ab(u[0])>ab(u[1])?ab(u[0]):ab(u[1]); if(m<900) s->flk=0;
   if(!wants(p) || (p[0x850]&1)) s->tgt=0;
   else {
     if(s->tgt){ /* still there? */
@@ -96,7 +110,7 @@ __attribute__((section(".text.hook"),used)) void aim(u8*p,int*a){
       if(e!=s->tgt || !spot(p,e,o)) s->tgt=0;
       else if(clear(p,o)) s->lost=0; else if(++s->lost>24) s->tgt=0;
     }
-    if(s->tgt && ab(u[0])>2300 && !s->flk){ u8*b=find(p,s->tgt,u[0]>0?-1:1,1700); s->flk=1; if(b){ s->tgt=b; s->lost=0; } }
+    if(s->tgt && m>1300 && !s->flk){ u8*b=find(p,s->tgt,u,2048); s->flk=1; if(b){ s->tgt=b; s->lost=0; } }
     if(!s->tgt){ s->tgt=find(p,0,0,760); s->lost=0; if(s->tgt) s->flk=1; }
     if(s->tgt && spot(p,s->tgt,o)){
       int*c=(int*)(p+0x55c),*g=(int*)(p+0x9c); int z=W(0x020E7920+4*p[0x84d]);
@@ -110,45 +124,78 @@ __attribute__((section(".text.hook"),used)) void aim(u8*p,int*a){
     }
   }
   /* free aim: fine near the middle, faster after holding it all the way over */
-  m=ab(u[0])>ab(u[1])?ab(u[0]):ab(u[1]); if(m>6000) m=6000;
-  if(ab(u[0])>3700){ if(s->ramp<12) s->ramp++; } else s->ramp=0;
+  if(m>6000) m=6000;
+  if(ab(u[0])>3700){ if(s->ramp<12) s->ramp++; } else if(s->ramp) s->ramp-=s->ramp>1?2:1;
   k=2700+(1396*m>>12);
-  if(m && solo()){ find(p,0,0,60); if(s->near<60) k=k*5>>3; } /* a little drag when crossing an enemy */
+  i=0; if(m && solo()){ find(p,0,0,60); if(s->near<60) i=96; } /* a little drag when crossing an enemy, eased in and out */
+  s->drag+=(i-s->drag)>>2; k=k*(256-s->drag)>>8;
   a[0]=-((u[0]*k>>12)*((MAXX+s->ramp*600)>>3)>>9);
   a[1]=-((u[1]*k>>12)*(MAXY>>3)>>9);
 }
+/* Y: missiles, and back to the weapon before. A: beam, then every special weapon. R1, R3: all of them. */
+static void weapon(int k){
+  u8*p=LOCAL; int w=p[0x4ce], i=w;
+  if(k==MISS){
+    if(w!=2) st->wi=w;
+    if(!equip(p,w==2?st->wi:2,0) && w==2) equip(p,0,0);
+    return;
+  }
+  if(k==BEAM && w==2) i=8;
+  do { if(++i>8) i=0; if(i==w) return; } while((i==2 && k==BEAM) || !equip(p,i,0));
+}
 static void pen(volatile u16*p){
-  struct S*s=st; int i, j[2];
+  struct S*s=st; int i, j[2]; u8*me=LOCAL;
   int x=(s16)p[0], y=(s16)p[1], down = p[2]==1 && !p[3];
+  int stick = pad->live && (pad->r[0]|pad->r[1]) && NET;
+  if(stick && !down){ x=128; y=96; down=1; }
   int in = down && x>=26 && x<=230 && y>=50 && y<=141;
   j[0]=x-s->prx; j[1]=y-s->pry;
   int out=down&&!in, kind=OTHER;
-  if(out){ if(ab(x-128)<5&&ab(y-170)<7) kind=SCAN; if(ab(x-232)<4&&ab(y-32)<5) kind=WPN; }
+  if(out){ if(ab(x-128)<5&&ab(y-170)<7) kind=SCAN; 
+    if(NET && H(me+0xda) && !me[0x84e] && !(W(me+0x4c4)&0xe00)){ /* alive, not scanning, not a ball */
+      if(ab(x-232)<4&&ab(y-32)<5) kind=WPN;
+      if(ab(y-28)<4){ if(ab(x-85)<4) kind=BEAM; if(ab(x-118)<4) kind=MISS; } } }
   if(s->mode==PASS){
     if(in && x>=126&&x<=130&&y>=136&&y<=139) kind=NEXT;
     if((kind || in) && !s->rdown){ s->mode=kind?BTN:AIM; s->kind=kind; s->n=0; s->moved=0; s->act=0; s->cnt=0; s->bx=s->ox=x; s->by=s->oy=y;
-      for(i=0;i<2;i++) s->d[i]=s->f[i]=0;
+      s->f[0]=s->f[1]=s->sure=0; s->q[0]=x*256; s->q[1]=y*256;
       if(kind){ s->rdown=0; s->hold=9; goto btn; } s->hold=0; }
     s->rdown=down; s->prx=x; s->pry=y; s->act=0;
     return;
   }
-  /* speed for this step */
-  if(in){
-    if(!s->rdown || ab(j[0])>60 || ab(j[1])>60){ j[0]=s->d[0]; j[1]=s->d[1]; }
-    s->prx=x; s->pry=y; s->rdown=1; s->hold=0; s->cnt=0;
-  } else { /* pen lifted: the app moving its grip (one step), a button, or a real stop */
-    int grip = ab(s->prx-128+s->d[0])>=92 || ab(s->pry-96+s->d[1])>=38;
-    if(s->hold < (down||s->mode==BTN ? 4 : grip ? 1 : 0)){ s->hold++; j[0]=s->d[0]; j[1]=s->d[1]; }
-    else { j[0]=j[1]=0; s->hold=9; }
-    s->rdown=0; s->cnt++;
+  /* The app pushes its pen along in whole pixels, so its steps are uneven even when the stick is still. Keep our own idea
+     of the pen's place (q) and speed (f), and correct them by what doesn't fit: less and less the longer it does fit.
+     Steady aim, quick starts, dead stop on release. */
+  if(stick){ for(i=0;i<2;i++) s->f[i]=pad->r[i]; s->rdown=in; s->prx=x; s->pry=y; s->hold=s->cnt=0; }
+  else {
+    int fresh=s->hold==9 || pad->live, lift=0;
+    for(i=0;i<2;i++){
+      s->q[i]+=s->f[i]; if(LONG) s->q[i]+=s->f[i]>>1;
+      if(ab(s->q[i]-(i?96*256:128*256))>=(i?41*256:96*256)) lift=1; /* the app will move its grip about now */
+    }
+    if(in){
+      int jump=!s->rdown || ab(j[0])>60 || ab(j[1])>60;
+      j[0]=x*256; j[1]=y*256;
+      if(fresh) s->f[0]=s->f[1]=0;
+      if(fresh || jump){ s->q[0]=j[0]; s->q[1]=j[1]; }
+      else for(i=0;i<2;i++){
+        int e=j[i]-s->q[i], g=ab(e)*17>>8, v;
+        if(ab(e)>1700) s->sure=0; /* the stick jumped */
+        if(g>200) g=200; v=fdiv(475,s->sure+2)>>12; if(v<g) v=g;
+        v=e*v>>8; s->q[i]+=v; v+=s->f[i];
+        s->f[i]=v>3584?3584:v<-3584?-3584:v;
+        s->q[i]+=(j[i]-s->q[i])*39>>8;
+      }
+      if(s->sure<60) s->sure++;
+      s->prx=x; s->pry=y; s->rdown=1; s->hold=0; s->cnt=0;
+    } else { /* pen lifted: a new grip (one step), a button, or a real stop */
+      if(!pad->live && s->hold<(down||s->mode==BTN?4:lift?1:0)) s->hold++;
+      else { s->hold=9; s->f[0]=s->f[1]=0; }
+      s->rdown=0; s->cnt++;
+    }
   }
-  if(j[0]|j[1]) s->moved=1;
+  if(stick || ab(s->f[0])+ab(s->f[1])>100) s->moved=1;
   s->act=s->moved;
-  for(i=0;i<2;i++){ /* steady when the change is small, quick when it is big, dead stop on release */
-    s->d[i]=j[i];
-    int e=j[i]*256-s->f[i], g=ab(e)>>2; g=g<80?80:g>225?225:g;
-    s->f[i] = (s->hold==9 && !in) ? 0 : s->f[i]+(e*g>>8);
-  }
   s->tx=s->f[0]*5>>10; s->ty=s->f[1]*5>>10;
   /* what the pen does */
   if(s->mode==AIM){
@@ -159,10 +206,7 @@ static void pen(volatile u16*p){
   }
 btn:
   s->n++;
-  if(s->kind==WPN && out && !kind) s->kind=OTHER; /* a finger sliding across the weapon wheel */
-  if(s->kind==WPN){
-    if(s->n==1){ for(i=0;i<6;i++){ if(++s->wi>5) s->wi=0; if(OWNED>>((0x134567>>(4*s->wi))&15)&1) break; } if(i==6) s->n=5; }
-    if(s->n<=4){ if(s->n==3){ s->bx=93+25*s->wi; s->by=48+25*s->wi; } goto press; }
+  if(s->kind>=MISS){ if(s->n==1) weapon(s->kind);
   } else if(s->kind==SCAN){ if(s->n<=24) goto press; }
   else if(s->kind==NEXT){ /* OK, then the next-page arrow */
     if(s->n==3) goto lift;
@@ -314,6 +358,7 @@ static void reticle(void){
 __attribute__((section(".text.hook"),used)) void hook(volatile u16*p){
   ((void(*)(volatile u16*))0x020524f8)(p);
   struct S*s=st; u8*me=LOCAL; int i;
+  if(pad->live){ pad->live--; if(pad->x>=0 && p[2]!=1){ p[0]=pad->x; p[1]=pad->y; p[2]=1; p[3]=0; } }
   if(!ship(p) && !boxes(p)) pen(p);
   if(H(me)!=25 || !B(0x020E78FC)){ s->tgt=0; s->act=0; reticle(); return; }
   if(!wants(me)) s->tgt=0; /* letting go forgets the target */

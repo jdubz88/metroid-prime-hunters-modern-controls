@@ -4,7 +4,7 @@ Everything here is for the USA Rev 0 game, `AMHE E18D1857`. Addresses are DS mai
 
 ## Overview
 
-The cheat copies about 8 KB of ARM code to `0x02001C00`, a region this game does not use, and redirects five instructions in the game to it. The code is written in C (`src/hook.c`). `tools/build.py` compiles it, resolves its internal calls and writes it as Action Replay lines.
+The cheat copies about 9 KB of ARM code to `0x02001800`, a region this game does not use, and redirects five instructions in the game to it. The code is written in C (`src/hook.c`). `tools/build.py` compiles it, resolves its internal calls and writes it as Action Replay lines.
 
 | Place | Original | What the hook does |
 |---|---|---|
@@ -22,9 +22,11 @@ The state (`struct S`) is at `0x02003E00` and a version word at `0x02003DFC`. Th
 
 PitahayaDS turns the right stick into a pen that slides across the touchscreen, lifts at the edge and starts again in the middle. In the unmodified game each lift causes a stop or a jump.
 
-`pen()` tracks the pen's speed instead of its position, bridges the lifts, and smooths small changes more than big ones. `aim()` turns that speed into degrees per step with a curve: about 45 degrees a second at half stick and about 300 at full stick after a short ramp (`MAXX`, `MAXY`). The camera is pulled along with the aim, because the game lets it trail by up to 13.5 degrees.
+The pen also moves in whole pixels, so at a gentle tilt its steps are uneven (1, 2, 1, 1, 2...) although the stick is still. `pen()` therefore keeps its own idea of the pen's place and speed. Each step it predicts where the pen should be, compares, and corrects the speed by what does not fit: strongly just after a start or a big change, then less and less the longer the prediction holds. It knows where the app lifts the pen, so it can tell a new grip from a released stick, and it allows for game steps that take three screen refreshes instead of two.
 
-Touches at a few exact points are the mapped buttons. They are recognised by position: morph ball `230,172`, missiles `118,28`, power beam and OK `85,28`, last special weapon `232,32`, next special weapon `231,30`, scan visor `128,170`, scan OK `128,138`.
+A program that knows the real stick position can skip the pen. If the word at `0x02003F20` is not zero, the code takes the turn straight from the block there: `+0` a countdown the program keeps refreshing (6), `+4` and `+6` a touch point or -1, `+8` and `+12` the turn to the right and down, 3584 at full stick. The Mac add-on uses this. `aim()` turns that speed into degrees per step with a curve: about 45 degrees a second at half stick and about 300 at full stick after a short ramp (`MAXX`, `MAXY`). The camera is pulled along with the aim, because the game lets it trail by up to 13.5 degrees.
+
+Touches at a few exact points are the mapped buttons. They are recognised by position: morph ball `230,172`, missiles `118,28`, power beam and OK `85,28`, next weapon `232,32` and `231,30`, scan visor `128,170`, scan OK `128,138`.
 
 ## Lock-on
 
@@ -34,11 +36,17 @@ While L2 (the DS R button) is held, `find()` walks the entity list from the loca
 - a rival hunter (type 25) that is alive, visible and on another team,
 - within about 35 degrees and 50 units, with nothing solid in between (the game's own ray test at `0x021188EC`).
 
+A flick of the right stick (`aim()`) calls `find()` again with the stick's direction. It then only accepts targets within about 55 degrees of that direction on the screen, prefers the nearest one, and keeps the old target if there is none. The stick has to come back to the middle before the next switch.
+
 Some boss weak points are never marked as visible by the game. They are accepted by enemy type: Cretaphid's crystal, Gorea's arms and seals, Slench's eye and hit zones.
 
 `solo()` allows lock-on only in the story (`0x020E78FC` is 2) or when the number of bots plus one equals the number of players. **This gate is a deliberate part of the design. Keep it.**
 
 The crosshair colour is written to the sprite palette every frame, and the crosshair's palette index is set in two places the game reads (`0x020DE916`, `0x020DE89E`).
+
+## Weapons
+
+`weapon()` picks the next weapon the player owns and has ammo for, and calls the game's own equip routine (`0x0200C5FC`), so its sounds, animations and rules stay. Missiles remember the weapon they replaced.
 
 ## Buttons instead of the touchscreen
 

@@ -9,8 +9,9 @@ Read this if you are an AI agent installing, checking or changing this mod for a
 | What it is | Two Action Replay codes for a DS emulator. No ROM patch, nothing is written to the save. |
 | Game | Metroid Prime Hunters, USA, Rev 0 |
 | Game ID in cheat files | `AMHE E18D1857` (game code + inverted header CRC). Reject any other value. |
+| Mac | Official melonDS 1.1 plus `mac/hunters-stick.m`; steps in [docs/MAC.md](docs/MAC.md) |
 | Emulator tested | PitahayaDS 1.2, Android package `io.github.zachytemp.pitahayads`, on an AYN Thor (Android 13) |
-| Files to use | `release/metroid-prime-hunters-modern-controls.xml` (melonDS / R4 cheat XML) and the same codes as plain text in the `.txt` |
+| Files to use | `release/metroid-prime-hunters-modern-controls.xml` (melonDS / R4 cheat XML), the same codes as plain text in the `.txt`, and as a melonDS desktop cheat file in the `.mch` |
 | Source | `src/hook.c`, built by `tools/build.py` |
 
 ## Rules
@@ -39,9 +40,9 @@ Read this if you are an AI agent installing, checking or changing this mod for a
    actions:            # name: [Android button, x, y] in DS touch pixels
      Morph ball:   [BUTTON_X, 230, 172]
      Missiles:     [BUTTON_Y, 118, 28]
-     Power beam:   [BUTTON_A, 85, 28]
-     Third weapon: [BUTTON_R1, 232, 32]
-     Weapon menu:  [BUTTON_THUMBR, 231, 30]
+     Power beam:   [BUTTON_A, 85, 28]       # beam, then each special weapon
+     Third weapon: [BUTTON_R1, 232, 32]     # next weapon
+     Weapon menu:  [BUTTON_THUMBR, 231, 30] # next weapon
      Scan visor:   [BUTTON_L1, 128, 170]
      Scan OK:      [BUTTON_THUMBL, 128, 138]
    ds_buttons:         # normal key mapping
@@ -64,13 +65,14 @@ Read this if you are an AI agent installing, checking or changing this mod for a
 1. Main menu: press `BUTTON_A` twice on Multiplayer. It opens without a touch.
 2. Bot match: Multiplayer > Multi-card > Create game > Battle > any arena > any hunter. `BUTTON_X` adds a bot, `BUTTON_START` starts, R2 begins.
 3. Turn with the right stick. The view must turn steadily and stop when the stick is released.
-4. Face the bot and hold L2. The crosshair turns red (white for Trace) and follows the bot; amber when a wall is between.
-5. In a match with a person, L2 must **not** lock.
+4. Face the bot and hold L2. The crosshair turns red (white for Trace) and follows the bot; amber when a wall is between. With two bots in view, a flick of the right stick moves the lock to the one on that side.
+5. Press Y twice: missiles, then the earlier weapon again.
+6. In a match with a person, L2 must **not** lock.
 
 ## Build
 
 ```bash
-python3 tools/build.py            # writes release/*.xml and release/*.txt
+python3 tools/build.py            # writes release/*.xml, *.txt and *.mch
 python3 tools/build.py --check    # exit code 0 when release/ matches the source
 python3 tools/build.py --arm9 arm9.bin   # optional: compare the patched instructions with the user's own ARM9
 python3 tools/player_name.py Samus       # optional: a code for the in-game name
@@ -81,7 +83,7 @@ Needs Python 3.8+ and clang with the ARM target. The released files were built w
 When you change `src/hook.c`:
 
 - Do not use `/` or `%` on variables. There is no runtime library; the build stops with `undefined symbol`. Use the game's own routines (`fdiv`, `fsqrt`).
-- Keep `entry` first and the code under 0x21F0 bytes. The struct `S` has 72 words reserved.
+- Keep `entry` first and the code under 0x25F0 bytes. The struct `S` has 72 words reserved.
 - Test in a bot match and in the story before you release, and run a match with a person to confirm that L2 does not lock.
 
 How the code works, with every address: [docs/DESIGN.md](docs/DESIGN.md).

@@ -14,9 +14,10 @@ It is a set of cheat codes that you import into the emulator. It changes nothing
 
 ## What it does
 
-- **Smooth right-stick aim.** Fine control near the middle, fast turns at the edge, no sudden jumps. The camera follows the crosshair closely.
-- **Lock-on.** Hold L2 to turn to the nearest visible target and follow it, in the spirit of the first *Metroid Prime*. Flick the right stick to switch targets. Let go to release.
+- **Smooth right-stick aim.** Steady speed at every tilt, fine control near the middle, fast turns at the edge, and it stops dead when you let go. The camera follows the crosshair closely.
+- **Lock-on.** Hold L2 to turn to the nearest visible target and follow it, in the spirit of the first *Metroid Prime*. Flick the right stick left, right, up or down to jump to the next target on that side. Let go of L2 to release.
 - **The crosshair shows the lock.** Red: locked on. Amber: locked, but something is in the way. (Trace's crosshair is already red, so his turns white.)
+- **All weapons on buttons.** Y switches missiles on and off. A steps through the power beam and every special weapon you have picked up. Weapons without ammo are skipped.
 - **No touchscreen needed.** Scans, messages, story text, menus, the gunship, the map, the weapon wheel, bot lobbies, online lobbies and match results all work with buttons.
 - **Optional 16:9 widescreen**, as a separate code.
 
@@ -28,9 +29,10 @@ It is a set of cheat codes that you import into the emulator. It changes nothing
 |---|---|
 | Game | *Metroid Prime Hunters*, **USA, first release (Rev 0)**. The emulator shows its game code as `AMHE E18D1857`. Rev 1 (`AMHE 187B29B5`), Europe, Japan and Korea **do not work** with these codes. |
 | Emulator | [PitahayaDS](https://github.com/ZachyTemp/PitahayaDS) 1.2 on Android, a melonDS version that can turn a right stick into DS touches. |
-| Controller | Two sticks. Made and tested on the AYN Thor. |
+| Or a Mac | The official [melonDS](https://melonds.kuribo64.net) 1.1 with the small stick add-on in [mac/](mac). See [docs/MAC.md](docs/MAC.md). |
+| Controller | Two sticks. Made and tested on the AYN Thor. The Mac add-on is set up for an Xbox controller and was tested with scripted stick input. |
 
-Other emulators can load the same Action Replay codes, but the aim expects touches shaped the way PitahayaDS makes them, so expect to tune it. Real DS hardware is untested.
+Other emulators can load the same Action Replay codes, but without PitahayaDS or the Mac add-on there is nothing that feeds the right stick to them. Real DS hardware is untested.
 
 ## Controls
 
@@ -39,15 +41,14 @@ Buttons are named by the letter printed on the AYN Thor. On other pads, go by th
 | Button | In the game | In menus and messages |
 |---|---|---|
 | Left stick | Move | Move the highlight |
-| Right stick | Aim; flick while locked: next target | |
+| Right stick | Aim; flick while locked: next target on that side | |
 | R2 | Fire, scan, bombs in ball form | |
 | L2 (hold) | Lock on; zoom with the Imperialist; boost in ball form | |
-| A | Power beam | OK, yes, next page |
+| A | Power beam, then each special weapon you own | OK, yes, next page |
 | B | Jump | Back, no |
 | X | Morph ball / alternate form | Add a bot (in a bot lobby) |
-| Y | Missiles | |
-| R1 | Last special weapon | |
-| R3 | Next special weapon you own | |
+| Y | Missiles; again: back to the weapon you had | |
+| R1, R3 | Next weapon, missiles included | |
 | L1 | Scan visor on and off | |
 | Start | Map | Start a bot match |
 | Select | On the map: quit the game | |
@@ -83,7 +84,7 @@ Online play goes through a fan-run server and is set up in the emulator, not by 
 
 ## Tested
 
-With the released build:
+Version 1.1.0 repeated the story, arena, mode and hunter tests below in the test lab. The online and local wireless tests were done with version 1.0.0:
 
 - **Story:** every one of the 66 story rooms, including the boss rooms, with automatic play in a test lab. Lock-on was tried on every kind of enemy found in them. The bosses' weak points were tested by forcing them open, not by fighting each boss from start to end.
 - **Multiplayer against bots:** all 26 arenas and all 7 modes, and all seven hunters with every weapon.
@@ -94,6 +95,7 @@ The test lab played short stretches of each room with random input. It is not a 
 
 ## Known issues
 
+- **30 pictures a second.** The original game moves and draws at 30 steps a second on every device, and this mod does not change that. It makes each of those steps even.
 - **Broken picture, seen once.** In one of four online matches the 3D picture on the Thor was broken from the start of the match (mostly black, with a stretched gun), while the match itself went on normally. It did not come back with the same steps and the cause is unknown. Leaving the match and restarting the game cleared it.
 - **Keep the game's own control type on Stylus, right-handed** (Options). The codes expect it.
 - **Vulnerable moments only.** Bosses and enemies that cannot be hurt right now do not lock.

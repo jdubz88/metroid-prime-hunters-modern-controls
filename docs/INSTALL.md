@@ -1,6 +1,6 @@
 # Install
 
-These steps are for **PitahayaDS 1.2 on Android**. AI agents: the same steps with exact values and checks are in [AGENTS.md](../AGENTS.md).
+These steps are for **PitahayaDS 1.2 on Android**. On a Mac, follow [MAC.md](MAC.md) instead. AI agents: the same steps with exact values and checks are in [AGENTS.md](../AGENTS.md).
 
 ## 1. Check your game
 
@@ -15,7 +15,7 @@ You need your own copy of the **USA, first release (Rev 0)** game. In PitahayaDS
 3. Start the game. Press **Back** and open **Cheats > Modern Controls**.
 4. Tick **Modern Controls (aim, buttons, lock-on)**. For a 16:9 picture also tick **Widescreen (16:9)**.
 5. If an older copy of this mod or another aiming cheat is in the list, untick it. Never run two at once.
-6. Close the game and start it again.
+6. Leave the cheat pages with **Back**, which is what saves the ticks. Then close the game and start it again. Importing a newer file can clear earlier ticks, so check them after an update.
 
 ## 3. Set up the right stick and buttons
 
@@ -37,13 +37,13 @@ In the game press **Back** and open **Controller touch mapping**.
 |---|---|---|---|
 | Morph ball | BUTTON_X | 230 | 172 |
 | Missiles | BUTTON_Y | 118 | 28 |
-| Power beam | BUTTON_A | 85 | 28 |
-| Third weapon | BUTTON_R1 | 232 | 32 |
-| Weapon menu | BUTTON_THUMBR (press the right stick) | 231 | 30 |
+| Power beam (and special weapons) | BUTTON_A | 85 | 28 |
+| Next weapon | BUTTON_R1 | 232 | 32 |
+| Next weapon | BUTTON_THUMBR (press the right stick) | 231 | 30 |
 | Scan visor | BUTTON_L1 | 128 | 170 |
 | Scan OK | BUTTON_THUMBL (press the left stick) | 128 | 138 |
 
-The points must match exactly. The code recognises the buttons by them.
+The points must match, within two pixels. The code recognises the buttons by them. Coming from another setup, check Y and R1 above all: with a point elsewhere on the missile icon, Y selects missiles but never switches back.
 
 ## 4. Set the normal DS buttons
 
@@ -77,6 +77,10 @@ Start **Multiplayer > Multi-card play > Create game**, add a bot with X and pres
 | A does not press OK | The Power beam action must be at 85, 28. |
 | L2 does not lock | Lock-on works only in the story and in matches with nobody but bots, not with the Imperialist, and not through walls. |
 | Too fast or too slow | Change Sensitivity in step 3. |
+
+## Coming from version 1.0.0
+
+Import the new file, untick the old **Modern Controls** entry, tick the new one, and restart the game. The stick and button settings stay the same.
 
 ## Undo
 

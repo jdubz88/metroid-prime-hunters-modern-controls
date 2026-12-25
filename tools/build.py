@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Modern Controls cheat for Metroid Prime Hunters (USA, Rev 0) from src/hook.c.
 
-    python3 tools/build.py                       write release/*.xml and release/*.txt
+    python3 tools/build.py                       write release/*.xml, *.txt and *.mch
     python3 tools/build.py --check               build in memory and compare with release/
     python3 tools/build.py --arm9 arm9.bin       also check the patched instructions against your own
                                                  decompressed ARM9 (loaded at 0x02000000 or 0x02004000)
@@ -13,8 +13,8 @@ import xml.dom.minidom
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NAME = 'metroid-prime-hunters-modern-controls'
-CODE, STATE, VERSION = 0x02001C00, 0x02003E00, 0x02003DFC   # where the code, its variables and its version word live
-CODE_LIMIT, STATE_WORDS = 0x21F0, 72
+CODE, STATE, VERSION = 0x02001800, 0x02003E00, 0x02003DFC   # where the code, its variables and its version word live
+CODE_LIMIT, STATE_WORDS = 0x25F0, 72
 TOUCH, INJECT, TURN, KEYS, SHIP = 0x02029794, 0x0202A0B8, 0x0202433C, 0x02029A30, 0x02103740   # patched places
 WIDESCREEN = '''52110FFC E5991664 02110FFC E3A01090 D2000000 00000000
 5211C638 E59A1664 0211C638 E3A01090 D2000000 00000000
@@ -121,7 +121,9 @@ def outputs(controls):
     xml.dom.minidom.parseString(x.encode())
     t = ('Metroid Prime Hunters (USA, Rev 0, AMHE E18D1857) - Action Replay codes\n\n'
          f'[Modern Controls]\n{controls}\n\n[Widescreen 16:9]\n{WIDESCREEN}\n')
-    return {f'{NAME}.xml': x, f'{NAME}.txt': t}
+    m = (f'CAT 0 Modern Controls\n\nCODE 1 Modern Controls (aim, buttons, lock-on)\n{controls}\n\n'
+         f'CODE 1 Widescreen (16:9)\n{WIDESCREEN}\n')              # melonDS on a computer
+    return {f'{NAME}.xml': x, f'{NAME}.txt': t, f'{NAME}.mch': m}
 
 
 if __name__ == '__main__':
