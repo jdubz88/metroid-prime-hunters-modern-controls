@@ -15,6 +15,7 @@ It is a set of cheat codes that you import into the emulator. It changes nothing
 ## What it does
 
 - **Smooth right-stick aim.** Steady speed at every tilt, fine control near the middle, fast turns at the edge, and it stops dead when you let go. The camera follows the crosshair closely.
+- **Steady camera.** The view no longer bounces while you walk. Hits and landings still move it.
 - **Lock-on.** Hold L2 to turn to the nearest visible target and follow it, in the spirit of the first *Metroid Prime*. Flick the right stick left, right, up or down to jump to the next target on that side. Let go of L2 to release.
 - **The crosshair shows the lock.** Red: locked on. Amber: locked, but something is in the way. (Trace's crosshair is already red, so his turns white.)
 - **All weapons on buttons.** Y switches missiles on and off. A steps through the power beam and every special weapon you have picked up. Weapons without ammo are skipped.
@@ -84,7 +85,14 @@ Online play goes through a fan-run server and is set up in the emulator, not by 
 
 ## Tested
 
-Version 1.1.0 repeated the story, arena, mode and hunter tests below in the test lab. The online and local wireless tests were done with version 1.0.0:
+Not every test was repeated for every version:
+
+- **1.1.2:** all seven hunters, random button mashing followed by a check of every weapon and morph ball button, two story rooms, and a bot match on the AYN Thor (62 frames a second, no late frames).
+- **The build just before 1.1.2:** all 66 story rooms.
+- **1.1.0:** the arenas and modes. (This page used to say that 1.1.0 also repeated the story rooms. That run turned out to be empty.)
+- **1.0.0:** online and local wireless. Online play has not been repeated since.
+
+What the tests cover:
 
 - **Story:** every one of the 66 story rooms, including the boss rooms, with automatic play in a test lab. Lock-on was tried on every kind of enemy found in them. The bosses' weak points were tested by forcing them open, not by fighting each boss from start to end.
 - **Multiplayer against bots:** all 26 arenas and all 7 modes, and all seven hunters with every weapon.
@@ -101,6 +109,7 @@ The test lab played short stretches of each room with random input. It is not a 
 - **Vulnerable moments only.** Bosses and enemies that cannot be hurt right now do not lock.
 - **Crash Pillars** were never seen locking in the tests.
 - **Importing cheats in PitahayaDS can remove cheats** you imported before. The app says it deletes all of them; in our tests some stayed. Note down the ones you use first.
+- **First press after the morph ball.** The game ignores a weapon button pressed right after you leave the ball. Press it again.
 - A code that you untick while the game runs is only really off after you restart the game.
 
 ## Similar projects
