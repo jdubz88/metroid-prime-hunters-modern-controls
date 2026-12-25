@@ -1,0 +1,8 @@
+# Modern Controls for Metroid Prime Hunters
+
+> Twin-stick controls, lock-on (story and bot matches only) and full button support for Metroid Prime Hunters (Nintendo DS, USA Rev 0, game ID AMHE E18D1857), as Action Replay cheat codes for the PitahayaDS emulator on Android. No game files included.
+
+- [AGENTS.md](AGENTS.md): exact install values, checks, build commands and rules for AI agents
+- [README.md](README.md): features, controls, what was tested, known issues
+- [docs/INSTALL.md](docs/INSTALL.md): install steps for people
+- [docs/DESIGN.md](docs/DESIGN.md): how the code works, with addresses

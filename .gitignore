@@ -1,0 +1,11 @@
+# Never commit game files
+*.nds
+*.srl
+*.sav
+*.dsv
+*.dst
+*.ml?
+*.bin
+*.ram
+__pycache__/
+.DS_Store

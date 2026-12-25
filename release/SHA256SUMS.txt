@@ -1,0 +1,2 @@
+40114966383b266e17768bc25920040a343f7b96bdf1abfbc8a9b7209754bde8  metroid-prime-hunters-modern-controls.xml
+aa1f1444e6da244d37b11bca7b0970f60c7af72625399b99a03adffac6d3e1ff  metroid-prime-hunters-modern-controls.txt

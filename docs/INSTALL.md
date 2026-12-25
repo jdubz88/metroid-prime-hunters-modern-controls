@@ -1,0 +1,83 @@
+# Install
+
+These steps are for **PitahayaDS 1.2 on Android**. AI agents: the same steps with exact values and checks are in [AGENTS.md](../AGENTS.md).
+
+## 1. Check your game
+
+You need your own copy of the **USA, first release (Rev 0)** game. In PitahayaDS, the cheats page of the game must show the code `AMHE E18D1857`. If it shows `AMHE 187B29B5`, you have Rev 1 and these codes will not work.
+
+## 2. Import the codes
+
+> PitahayaDS warns that importing deletes **all** cheats you imported before. In our tests some of them stayed. If you use others, note them down first, and check the list afterwards.
+
+1. Download `metroid-prime-hunters-modern-controls.xml` from the [Releases](../../../releases) page to your device.
+2. In PitahayaDS open **Settings > Cheats > Import cheats** and pick the file.
+3. Start the game. Press **Back** and open **Cheats > Modern Controls**.
+4. Tick **Modern Controls (aim, buttons, lock-on)**. For a 16:9 picture also tick **Widescreen (16:9)**.
+5. If an older copy of this mod or another aiming cheat is in the list, untick it. Never run two at once.
+6. Close the game and start it again.
+
+## 3. Set up the right stick and buttons
+
+In the game press **Back** and open **Controller touch mapping**.
+
+**Right-stick aim**
+
+| Setting | Value |
+|---|---|
+| Center | X 128, Y 96 |
+| Horizontal range | 200 DS pixels |
+| Vertical range | 90 DS pixels |
+| Sensitivity | 200% (this is your aim speed; change it to taste) |
+| Short swipes from center | off |
+
+**Actions** (each one is a button that touches one point of the DS screen)
+
+| Action | Android button | X | Y |
+|---|---|---|---|
+| Morph ball | BUTTON_X | 230 | 172 |
+| Missiles | BUTTON_Y | 118 | 28 |
+| Power beam | BUTTON_A | 85 | 28 |
+| Third weapon | BUTTON_R1 | 232 | 32 |
+| Weapon menu | BUTTON_THUMBR (press the right stick) | 231 | 30 |
+| Scan visor | BUTTON_L1 | 128 | 170 |
+| Scan OK | BUTTON_THUMBL (press the left stick) | 128 | 138 |
+
+The points must match exactly. The code recognises the buttons by them.
+
+## 4. Set the normal DS buttons
+
+In PitahayaDS's normal controller settings:
+
+| DS button | Set it to |
+|---|---|
+| D-pad | Left stick (and your D-pad) |
+| L | R2 |
+| R | L2 |
+| A | BUTTON_B |
+| Start, Select | Start, Select |
+| B, X, Y | leave empty |
+
+It looks odd that DS A goes on the B button. DS A is jump in this game, and the code turns the Thor's A into "OK" by itself.
+
+## 5. Check the game's options
+
+In the game's own **Options**, keep the controls on **Stylus, right-handed** (the default).
+
+For widescreen, choose a layout with a 16:9 upper screen, for example **Top 16:9**.
+
+## 6. Try it
+
+Start **Multiplayer > Multi-card play > Create game**, add a bot with X and press Start. Hold L2 when you see the bot: the crosshair turns red and the view follows it.
+
+| Problem | Fix |
+|---|---|
+| Nothing changed | Wrong game version, or the code is not ticked. See steps 1 and 2. |
+| The view jumps or drifts | Check the right-stick values in step 3, above all "Short swipes" off. |
+| A does not press OK | The Power beam action must be at 85, 28. |
+| L2 does not lock | Lock-on works only in the story and in matches with nobody but bots, not with the Imperialist, and not through walls. |
+| Too fast or too slow | Change Sensitivity in step 3. |
+
+## Undo
+
+Untick the codes and restart the game. Your save is not changed by the mod.

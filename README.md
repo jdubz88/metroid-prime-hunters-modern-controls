@@ -1,0 +1,118 @@
+# Modern Controls for *Metroid Prime Hunters*
+
+by SteelTigerZero
+
+Play *Metroid Prime Hunters* (Nintendo DS) like a modern twin-stick shooter: move with the left stick, aim with the right stick, hold a trigger to lock on, and use buttons for everything that used to need the touchscreen. The touchscreen still works whenever you want it.
+
+![Locked on to a bot on the AYN Thor](docs/images/locked.jpg)
+
+It is a set of cheat codes that you import into the emulator. It changes nothing on disk, and you can switch it off at any time. **No game files are included; you need your own copy of the game.**
+
+- **I want to play:** read on, then follow [docs/INSTALL.md](docs/INSTALL.md) (about 10 minutes).
+- **I am an AI agent, or I want my AI agent to set this up:** use [AGENTS.md](AGENTS.md).
+- **I want to know how it works:** see [docs/DESIGN.md](docs/DESIGN.md).
+
+## What it does
+
+- **Smooth right-stick aim.** Fine control near the middle, fast turns at the edge, no sudden jumps. The camera follows the crosshair closely.
+- **Lock-on.** Hold L2 to turn to the nearest visible target and follow it, in the spirit of the first *Metroid Prime*. Flick the right stick to switch targets. Let go to release.
+- **The crosshair shows the lock.** Red: locked on. Amber: locked, but something is in the way. (Trace's crosshair is already red, so his turns white.)
+- **No touchscreen needed.** Scans, messages, story text, menus, the gunship, the map, the weapon wheel, bot lobbies, online lobbies and match results all work with buttons.
+- **Optional 16:9 widescreen**, as a separate code.
+
+**Lock-on is on purpose switched off against real people.** It works in the story and in matches where everyone else is a bot. In a match with another person, online or local, L2 does not lock. Please keep it that way if you change the mod: against people it would be an aimbot.
+
+## What you need
+
+| | |
+|---|---|
+| Game | *Metroid Prime Hunters*, **USA, first release (Rev 0)**. The emulator shows its game code as `AMHE E18D1857`. Rev 1 (`AMHE 187B29B5`), Europe, Japan and Korea **do not work** with these codes. |
+| Emulator | [PitahayaDS](https://github.com/ZachyTemp/PitahayaDS) 1.2 on Android, a melonDS version that can turn a right stick into DS touches. |
+| Controller | Two sticks. Made and tested on the AYN Thor. |
+
+Other emulators can load the same Action Replay codes, but the aim expects touches shaped the way PitahayaDS makes them, so expect to tune it. Real DS hardware is untested.
+
+## Controls
+
+Buttons are named by the letter printed on the AYN Thor. On other pads, go by the Android button name in [docs/INSTALL.md](docs/INSTALL.md).
+
+| Button | In the game | In menus and messages |
+|---|---|---|
+| Left stick | Move | Move the highlight |
+| Right stick | Aim; flick while locked: next target | |
+| R2 | Fire, scan, bombs in ball form | |
+| L2 (hold) | Lock on; zoom with the Imperialist; boost in ball form | |
+| A | Power beam | OK, yes, next page |
+| B | Jump | Back, no |
+| X | Morph ball / alternate form | Add a bot (in a bot lobby) |
+| Y | Missiles | |
+| R1 | Last special weapon | |
+| R3 | Next special weapon you own | |
+| L1 | Scan visor on and off | |
+| Start | Map | Start a bot match |
+| Select | On the map: quit the game | |
+
+In most menus the first press of A highlights an item and the second press picks it. That is how the original game works.
+
+<details>
+<summary><b>Gunship, results screen and online lobby</b></summary>
+
+- **Gunship:** the D-pad moves a marker from box to box and A presses it. Hold A and use the D-pad to drag a slider. A on a weapon icon equips it. B goes back, or asks to leave the ship.
+- **Map:** B closes it. Select asks whether to quit: A is yes, B is no.
+- **Bot lobby:** X adds a bot. A accepts the bots one by one and then starts the match. Start begins right away.
+- **Match results:** A plays again, B asks to quit. In that question, B closes it; D-pad left and then A quits. After an online match you may need to press A twice.
+- **Lobby with a real person:** A starts the match. Start does nothing there.
+
+</details>
+
+<details>
+<summary><b>Trace and the sniper rifle (Imperialist)</b></summary>
+
+The Imperialist already uses the lock-on button for its zoom, so L2 zooms and there is no lock-on while you hold that rifle. The right stick aims as usual while zoomed. With any other weapon Trace locks on like everyone else. He still turns invisible when he stands still with the Imperialist.
+
+</details>
+
+## Playing online
+
+Online play goes through a fan-run server and is set up in the emulator, not by this mod. What we learned while testing:
+
+- **Error 80430** when you join a friend can mean that both devices are behind the same router. Putting one of them on a phone hotspot fixed it for us.
+- **Error 52200** when you sign in a second time: close the game and start it again.
+- The original game has a bug when you host a friends match with the buttons: picking "make this game available to" that way opens a lobby that never works. With this mod, A on that page works.
+- We do not know what the server's operators think of cheat codes. Lock-on is off against people, but smooth aim and widescreen still change the game. Ask before you use them in organised play.
+
+## Tested
+
+With the released build:
+
+- **Story:** every one of the 66 story rooms, including the boss rooms, with automatic play in a test lab. Lock-on was tried on every kind of enemy found in them. The bosses' weak points were tested by forcing them open, not by fighting each boss from start to end.
+- **Multiplayer against bots:** all 26 arenas and all 7 modes, and all seven hunters with every weapon.
+- **Online, AYN Thor against a Mac:** hosting and joining by buttons, full matches, results and play again. 62 frames a second (the DS's normal speed) with no late frames.
+- **Local wireless:** hosting, joining and playing between two copies of melonDS on one computer.
+
+The test lab played short stretches of each room with random input. It is not a complete playthrough from start to end by a person.
+
+## Known issues
+
+- **Broken picture, seen once.** In one of four online matches the 3D picture on the Thor was broken from the start of the match (mostly black, with a stretched gun), while the match itself went on normally. It did not come back with the same steps and the cause is unknown. Leaving the match and restarting the game cleared it.
+- **Keep the game's own control type on Stylus, right-handed** (Options). The codes expect it.
+- **Vulnerable moments only.** Bosses and enemies that cannot be hurt right now do not lock.
+- **Crash Pillars** were never seen locking in the tests.
+- **Importing cheats in PitahayaDS can remove cheats** you imported before. The app says it deletes all of them; in our tests some stayed. Note down the ones you use first.
+- A code that you untick while the game runs is only really off after you restart the game.
+
+## Similar projects
+
+Twin-stick aiming for this game is not new. If this one does not fit, look at:
+
+- [MetroidPrimeHuntersRecomp](https://github.com/mstan/MetroidPrimeHuntersRecomp) (mstan) and HuntersRecomp (aabrole): native ports.
+- PrimeHunterHack (IBreakGames) and MPH-Controller-Interpreter (Fighterbuilder): mouse or controller aiming on PC.
+- mph-kr-n3ds-patch (hihun8072): New 3DS controls for the Korean version.
+
+We did not find another one with lock-on.
+
+## Credits and licence
+
+Created by Joshua Westad, published as SteelTigerZero. The code was written by Anthropic's Claude under his direction. Full credits are in [CREDITS.md](CREDITS.md). MIT licence, see [LICENSE](LICENSE).
+
+This is an unofficial fan project. It is not connected to Nintendo. *Metroid* and *Metroid Prime Hunters* are trademarks of Nintendo.

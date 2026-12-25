@@ -1,0 +1,56 @@
+# How it works
+
+Everything here is for the USA Rev 0 game, `AMHE E18D1857`. Addresses are DS main memory. The layout of players and entities comes largely from the [MphRead](https://github.com/NoneGiven/MphRead) project; the rest was found by reading the game's code and testing.
+
+## Overview
+
+The cheat copies about 8 KB of ARM code to `0x02001C00`, a region this game does not use, and redirects five instructions in the game to it. The code is written in C (`src/hook.c`). `tools/build.py` compiles it, resolves its internal calls and writes it as Action Replay lines.
+
+| Place | Original | What the hook does |
+|---|---|---|
+| `0x02029794` | call to `0x020524F8` (read the touchscreen) | `hook`: after the game reads the pen, decide what the touch means this step |
+| `0x02029A30` | `mov r0, r0, lsl #16` (keys pressed) | `keys`: change A and B while a menu or message is up |
+| `0x0202A0B8` | `mov r6, r4` (player input) | `inject`: hand the game our smoothed pen movement |
+| `0x0202433C` | `mov r0, r10` (before the aim is turned) | `turn` and `aim`: set the exact turn for this step |
+| `0x02103740` | start of the box test on the gunship's screens (overlay) | `probe`: collect the boxes that are live right now |
+
+The first four live in the ARM9 binary and are always present. The gunship routine is in an overlay, so its line only applies while the original instructions are there.
+
+The state (`struct S`) is at `0x02003E00` and a version word at `0x02003DFC`. The code is copied only when the version word differs. A running game therefore copies it once, and a new version replaces an old one cleanly.
+
+## Aim
+
+PitahayaDS turns the right stick into a pen that slides across the touchscreen, lifts at the edge and starts again in the middle. In the unmodified game each lift causes a stop or a jump.
+
+`pen()` tracks the pen's speed instead of its position, bridges the lifts, and smooths small changes more than big ones. `aim()` turns that speed into degrees per step with a curve: about 45 degrees a second at half stick and about 300 at full stick after a short ramp (`MAXX`, `MAXY`). The camera is pulled along with the aim, because the game lets it trail by up to 13.5 degrees.
+
+Touches at a few exact points are the mapped buttons. They are recognised by position: morph ball `230,172`, missiles `118,28`, power beam and OK `85,28`, last special weapon `232,32`, next special weapon `231,30`, scan visor `128,170`, scan OK `128,138`.
+
+## Lock-on
+
+While L2 (the DS R button) is held, `find()` walks the entity list from the local player (`+0x14` is the next entry) and scores every target by angle first and distance second. A target must be:
+
+- an enemy (type 23) with health left, that can be shot (flag `0x40`) and is not invincible (flag `0x08`), or
+- a rival hunter (type 25) that is alive, visible and on another team,
+- within about 35 degrees and 50 units, with nothing solid in between (the game's own ray test at `0x021188EC`).
+
+Some boss weak points are never marked as visible by the game. They are accepted by enemy type: Cretaphid's crystal, Gorea's arms and seals, Slench's eye and hit zones.
+
+`solo()` allows lock-on only in the story (`0x020E78FC` is 2) or when the number of bots plus one equals the number of players. **This gate is a deliberate part of the design. Keep it.**
+
+The crosshair colour is written to the sprite palette every frame, and the crosshair's palette index is set in two places the game reads (`0x020DE916`, `0x020DE89E`).
+
+## Buttons instead of the touchscreen
+
+- **Messages, scans and yes/no boxes:** `boxes()` sees that a box is up (`0x020DE654`), checks its kind, and touches OK, YES, NO or the page arrows for a few steps.
+- **Front-end menus:** the game already has D-pad support. A and B are only swapped to match the letters on the device.
+- **Bot lobby, match results, one online page:** recognised by the description of the open screen (`0x0214C7E4`), then touched at the right spot. The online page is "make this game available to", where the original game's own button press opens a lobby that never works.
+- **Gunship:** these screens only know the pen. A touch far outside the screen makes the game test every live box without pressing one. `probe` writes them down, the D-pad picks one, and A puts the pen there. Four corner marks are drawn with the last four hardware sprites.
+
+## Widescreen
+
+Three patches change the camera's shape from 4:3 to 16:9: `0x02110FFC` and `0x0211C638` load a height of 144 instead of 192, and `0x02110820` holds the ratio. This is the existing Rev 1 code from DeadSkullzJr's cheat database, moved to the matching places in Rev 0.
+
+## How it was tested
+
+The test lab runs the game in [py-desmume](https://github.com/SkyTemple/py-desmume) with a script that plays: it warps to every object in a story room, or fights bots in an arena, with random input, and checks after each step that the code is intact, that a lock never stays on a dead target, and that menus close. In that lab the game sometimes stops when the script warps straight into a door. The unmodified game does the same (in 10 of the 15 rooms compared), so it comes from the warping, not from the mod. The lab needs the game, so it is not part of this repository. Play on the AYN Thor and online matches between the Thor and a Mac were checked from screenshots and by hand.
