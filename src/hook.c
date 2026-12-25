@@ -2,7 +2,9 @@
 typedef short s16; typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 struct S { int act, tx, ty, mode, rdown, moved, cnt, hold, prx, pry, ox, oy, bx, by, since, was, kind, n, wi;
            int f[2], ramp, lost, flk, near, view; u8*tgt; int a, pe, bn, qx, qy, eat, lk;
-           /* touch-only screens (gunship): boxes found, selection */ int cap, np, ph, ct, act2, wait, cx, cy, sel, keep; u8 box[24][4];
+           /* touch-only screens (gunship): boxes found, selection */ int cap, np, ph, ct, act2, wait, cx, cy, sel, keep;
+           /* boxes; in play, when there are none: how far the aim is off the locked target, and since when the stick is tilted */
+           union { u8 box[24][4]; struct { int unused[21], off[2], rise; }; };
            /* where the app's pen should be by now, 1/256 pixel */ int q[2], drag, sure; };
 #define st ((struct S*)STATE)
 /* A program on a computer can write the controller here instead of pretending to be a pen (see docs/DESIGN.md).
@@ -29,6 +31,8 @@ struct M { volatile int live; volatile s16 x,y; volatile int r[2]; };
 #define MAXX 28664
 #define MAXY 17216
 #define STOP 5120
+#define NUDGE 36864 /* most the aim can be moved off a locked target: 9 degrees */
+#define FLICK 4      /* game steps */
 enum { PASS, AIM, BTN };
 enum { OTHER, SCAN, NEXT, MISS, BEAM, WPN };
 static inline int ab(int a){ return a<0?-a:a; }
@@ -105,7 +109,8 @@ __attribute__((section(".text.hook"),used)) void aim(u8*p,int*a){
   struct S*s=st; int u[2],o[3],n[3],i,m,k; if(p!=LOCAL) return;
   if(!s->act){ s->tgt=0; return; }
   u[0]=s->f[0]*1170>>10; u[1]=s->f[1]*1365>>10;
-  m=ab(u[0])>ab(u[1])?ab(u[0]):ab(u[1]); if(m<900) s->flk=0;
+  m=ab(u[0])>ab(u[1])?ab(u[0]):ab(u[1]); if(m<(s->flk==2?400:900)) s->flk=0;
+  if(m<250) s->rise=0; else if(s->rise<99) s->rise++; /* how long the stick has been off the middle: a flick is quick */
   if(!wants(p) || (p[0x850]&1)) s->tgt=0;
   else {
     if(s->tgt){ /* still there? */
@@ -113,16 +118,18 @@ __attribute__((section(".text.hook"),used)) void aim(u8*p,int*a){
       if(e!=s->tgt || !spot(p,e,o)) s->tgt=0;
       else if(clear(p,o)) s->lost=0; else if(++s->lost>24) s->tgt=0;
     }
-    if(s->tgt && m>1300 && !s->flk){ u8*b=find(p,s->tgt,u,2048); s->flk=1; if(b){ s->tgt=b; s->lost=0; } }
-    if(!s->tgt){ s->tgt=find(p,0,0,760); s->lost=0; if(s->tgt) s->flk=1; }
+    /* a flick jumps to the next target that way; a slower push, or no target there, moves the aim off the middle of this one */
+    if(s->tgt && m>1300 && !s->flk){ u8*b=s->rise<=FLICK?find(p,s->tgt,u,2048):0; s->flk=1; if(b){ s->tgt=b; s->lost=0; s->flk=2; } }
+    if(!s->tgt){ s->tgt=find(p,0,0,760); s->lost=s->off[0]=s->off[1]=0; if(s->tgt) s->flk=2; } /* 2: the stick must come back first */
     if(s->tgt && spot(p,s->tgt,o)){
       int*c=(int*)(p+0x55c),*g=(int*)(p+0x9c); int z=W(0x020E7920+4*p[0x84d]);
       for(i=0;i<3;i++) n[i]=o[i]-c[i];
       fnorm(n,n);
       int hn=fsqrt((n[0]*n[0]+n[2]*n[2])>>12), hg=fsqrt((g[0]*g[0]+g[2]*g[2])>>12);
-      a[0]=fdiv(ease(angle((n[0]*g[2]-n[2]*g[0])>>12,(n[0]*g[0]+n[2]*g[2])>>12)),z);
-      a[1]=fdiv(ease(angle(n[1],hn)-angle(g[1],hg)),z);
-      if(B(0x020E7930+p[0x84d])) a[1]=-a[1];
+      for(i=0;i<2;i++){ k=u[i]*(i?8:10); if(k>NUDGE) k=NUDGE; if(k<-NUDGE) k=-NUDGE; s->off[i]+=((s->flk==2?0:k)-s->off[i])>>2; }
+      a[0]=fdiv(ease(angle((n[0]*g[2]-n[2]*g[0])>>12,(n[0]*g[0]+n[2]*g[2])>>12)-s->off[0]),z);
+      k=angle(n[1],hn)-angle(g[1],hg); if(B(0x020E7930+p[0x84d])) k=-k;
+      a[1]=fdiv(ease(k-s->off[1]),z);
       return;
     }
   }

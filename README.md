@@ -16,7 +16,7 @@ It is a set of cheat codes that you import into the emulator. It changes nothing
 
 - **Smooth right-stick aim.** Steady speed at every tilt, fine control near the middle, fast turns at the edge, and it stops dead when you let go. The camera follows the crosshair closely.
 - **Steady camera.** The view no longer bounces while you walk. Hits and landings still move it.
-- **Lock-on.** Hold L2 to turn to the nearest visible target and follow it, in the spirit of the first *Metroid Prime*. Flick the right stick left, right, up or down to jump to the next target on that side. Let go of L2 to release.
+- **Lock-on.** Hold L2 to turn to the nearest visible target and follow it, in the spirit of the first *Metroid Prime*. While locked, push the right stick gently to move your aim a little off the middle of the target (up to about 9 degrees); let go and it springs back. A quick flick left, right, up or down jumps to the next target on that side. Let go of L2 to release.
 - **The crosshair shows the lock.** Red: locked on. Amber: locked, but something is in the way. (Trace's crosshair is already red, so his turns white.)
 - **All weapons on buttons.** Y switches missiles on and off. A steps through the power beam and every special weapon you have picked up. Weapons without ammo are skipped.
 - **No touchscreen needed.** Scans, messages, story text, menus, the gunship, the map, the weapon wheel, bot lobbies, online lobbies and match results all work with buttons.
@@ -42,7 +42,7 @@ Buttons are named by the letter printed on the AYN Thor. On other pads, go by th
 | Button | In the game | In menus and messages |
 |---|---|---|
 | Left stick | Move | Move the highlight |
-| Right stick | Aim; flick while locked: next target on that side | |
+| Right stick | Aim; while locked: slow push shifts the aim a little, quick flick goes to the next target on that side | |
 | R2 | Fire, scan, bombs in ball form | |
 | L2 (hold) | Lock on; zoom with the Imperialist; boost in ball form | |
 | A | Power beam, then each special weapon you own | OK, yes, next page |

@@ -44,6 +44,8 @@ While L2 (the DS R button) is held, `find()` walks the entity list from the loca
 
 A flick of the right stick (`aim()`) calls `find()` again with the stick's direction. It then only accepts targets within about 55 degrees of that direction on the screen, prefers the nearest one, and keeps the old target if there is none. The stick has to come back to the middle before the next switch.
 
+Only a flick switches: the stick has to go from the middle to the switching point within `FLICK` game steps (4, about 130 ms). Anything slower, or a flick with no target on that side, moves the aim off the middle of the locked target instead, by up to `NUDGE` (9 degrees), eased in and out. After a switch the stick must return first, so the flick itself does not shift the new aim.
+
 Some boss weak points are never marked as visible by the game. They are accepted by enemy type: Cretaphid's crystal, Gorea's arms and seals, Slench's eye and hit zones.
 
 `solo()` allows lock-on only in the story (`0x020E78FC` is 2) or when the number of bots plus one equals the number of players. **This gate is a deliberate part of the design. Keep it.**

@@ -65,7 +65,7 @@ Read this if you are an AI agent installing, checking or changing this mod for a
 1. Main menu: press `BUTTON_A` twice on Multiplayer. It opens without a touch.
 2. Bot match: Multiplayer > Multi-card > Create game > Battle > any arena > any hunter. `BUTTON_X` adds a bot, `BUTTON_START` starts, R2 begins.
 3. Turn with the right stick. The view must turn steadily and stop when the stick is released.
-4. Face the bot and hold L2. The crosshair turns red (white for Trace) and follows the bot; amber when a wall is between. With two bots in view, a flick of the right stick moves the lock to the one on that side.
+4. Face the bot and hold L2. The crosshair turns red (white for Trace) and follows the bot; amber when a wall is between. With two bots in view, a quick flick of the right stick moves the lock to the one on that side. A slow push moves the aim up to about 9 degrees off the bot, and it springs back on release.
 5. Press Y twice: missiles, then the earlier weapon again.
 6. In a match with a person, L2 must **not** lock.
 
