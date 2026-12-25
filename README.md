@@ -111,6 +111,8 @@ Twin-stick aiming for this game is not new. If this one does not fit, look at:
 
 We did not find another one with lock-on.
 
+Also by SteelTigerZero: [MODERN Controls for *Resident Evil: The Mercenaries 3D*](https://github.com/jdubz88/mercenaries-3d-modern-controls) (Nintendo 3DS).
+
 ## Credits and licence
 
 Created by Joshua Westad, published as SteelTigerZero. The code was written by Anthropic's Claude under his direction. Full credits are in [CREDITS.md](CREDITS.md). MIT licence, see [LICENSE](LICENSE).
