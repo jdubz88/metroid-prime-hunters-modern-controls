@@ -30,6 +30,10 @@ Touches at a few exact points are the mapped buttons. They are recognised by pos
 
 The game also jumps on a double tap, which it sees as a second touch 3 to 7 game steps after the last one, anywhere on the screen. A stick press or a quick flick would set that off, so `inject()` clears the flag (`0x20` at `+0x34` of the player's input) for the local player. Every console works out double taps for all players from the touches it receives, so `hook()` also holds a new touch back until 9 steps have passed, and `pen()` keeps a flick as one touch. The jump button is not affected. "Scan OK" only touches the screen while a message is open.
 
+Only the aiming pen is held back between touches, never a button: a held-back button press is a lost one. And while no message is open, the left stick point is ignored only for as long as it is held. The code must leave that state by itself, or every other touch button stays dead.
+
+**Steady camera.** Walking makes the view, the aim point and the gun bounce with the cosine of a step phase (`+0xFC` of the player, 1/4096 degree, 270 to 450). The hook sets it to 256 for the local player; the game adds 14, and at 270 degrees the cosine is zero.
+
 ## Lock-on
 
 While L2 (the DS R button) is held, `find()` walks the entity list from the local player (`+0x14` is the next entry) and scores every target by angle first and distance second. A target must be:

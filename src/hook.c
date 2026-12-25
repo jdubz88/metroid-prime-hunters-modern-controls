@@ -26,8 +26,8 @@ struct M { volatile int live; volatile s16 x,y; volatile int r[2]; };
 #define equip ((int(*)(u8*,int,int))0x0200c5fc) /* the game's own weapon switch; 0 = not owned or no ammo */
 #define wall ((int(*)(int,int,int,int,int,int,int,int*,int,int))0x021188ec)
 /* top speeds, 1/4096 degree per game step (30 a second), before the game's own sensitivity option (1.2) */
-#define MAXX 27300
-#define MAXY 16400
+#define MAXX 28664
+#define MAXY 17216
 #define STOP 5120
 enum { PASS, AIM, BTN };
 enum { OTHER, SCAN, NEXT, MISS, BEAM, WPN };
@@ -151,6 +151,7 @@ static void pen(volatile u16*p){
   int x=(s16)p[0], y=(s16)p[1], down = p[2]==1 && !p[3];
   int stick = pad->live && (pad->r[0]|pad->r[1]) && NET;
   if(stick && !down){ x=128; y=96; down=1; }
+  int ok = x>=126&&x<=130&&y>=136&&y<=139; /* the left stick's point */
   int in = down && x>=26 && x<=230 && y>=50 && y<=141;
   j[0]=x-s->prx; j[1]=y-s->pry;
   int out=down&&!in, kind=OTHER;
@@ -159,7 +160,7 @@ static void pen(volatile u16*p){
       if(ab(x-232)<4&&ab(y-32)<5) kind=WPN;
       if(ab(y-28)<4){ if(ab(x-85)<4) kind=BEAM; if(ab(x-118)<4) kind=MISS; } } }
   if(s->mode==PASS){
-    if(in && x>=126&&x<=130&&y>=136&&y<=139) kind=NEXT;
+    if(in && ok) kind=NEXT;
     if((kind || in) && !s->rdown){ s->mode=kind?BTN:AIM; s->kind=kind; s->n=0; s->moved=0; s->act=0; s->cnt=0; s->bx=s->ox=x; s->by=s->oy=y;
       s->f[0]=s->f[1]=s->sure=0; s->q[0]=x*256; s->q[1]=y*256;
       if(kind){ s->rdown=0; s->hold=9; goto btn; } s->hold=0; }
@@ -213,10 +214,11 @@ btn:
   if(s->kind>=MISS){ if(s->n==1) weapon(s->kind);
   } else if(s->kind==SCAN){ if(s->n<=24) goto press; }
   else if(s->kind==NEXT){ /* OK, then the next-page arrow; nothing at all without a message */
-    if(NET && !BOX) goto lift;
-    if(s->n==3) goto lift;
-    if(s->n<=5){ s->bx=s->n<3?128:185; s->by=s->n<3?142:141; goto press; }
-    if(down) goto lift; }
+    if(NET && !BOX){ if(in && ok) goto lift; } /* only while it is held: must not stay in here, or every other button is dead */
+    else {
+      if(s->n==3) goto lift;
+      if(s->n<=5){ s->bx=s->n<3?128:185; s->by=s->n<3?142:141; goto press; }
+      if(down) goto lift; } }
   else { if(out){ s->bx=x; s->by=y; goto press; } if(s->n<=2) goto press; }
   if(s->kind!=OTHER && out) goto lift;
   if(in){ s->mode=AIM; s->ox=x; s->oy=y; } else { s->mode=PASS; s->rdown=0; }
@@ -365,12 +367,13 @@ __attribute__((section(".text.hook"),used)) void hook(volatile u16*p){
   if(pad->live){ pad->live--; if(pad->x>=0 && p[2]!=1){ p[0]=pad->x; p[1]=pad->y; p[2]=1; p[3]=0; } }
   if(!ship(p) && !boxes(p)) pen(p);
   /* Every console works out double taps (= jump) from the touches it gets: a second touch 3 to 7 steps after the last one.
-     Hold ours back until that has passed, so other players never see a jump either. */
+     Hold the aiming pen back until that has passed, so other players don't see a jump. Never a button: it would get lost. */
   i=p[2]==1 && !p[3];
-  if(NET && !BOX && i && !s->was && s->since<9) p[2]=i=0;
+  if(s->mode==AIM && NET && !BOX && i && !s->was && s->since<9) p[2]=i=0;
   if(i && !s->was) s->since=0; else if(s->since<99) s->since++;
   s->was=i;
   if(H(me)!=25 || !B(0x020E78FC)){ s->tgt=0; s->act=0; reticle(); return; }
+  W(me+0xfc)=256<<12; /* step phase of the walk; the game's next +14 makes it 270 degrees, where the bobbing is zero */
   if(!wants(me)) s->tgt=0; /* letting go forgets the target */
   reticle();
   if(!s->act){ s->f[0]=s->f[1]=0; if(wants(me)){ s->act=1; s->tx=s->ty=0; } }
