@@ -28,8 +28,8 @@ struct M { volatile int live; volatile s16 x,y; volatile int r[2]; };
 #define equip ((int(*)(u8*,int,int))0x0200c5fc) /* the game's own weapon switch; 0 = not owned or no ammo */
 #define wall ((int(*)(int,int,int,int,int,int,int,int*,int,int))0x021188ec)
 /* top speeds, 1/4096 degree per game step (30 a second), before the game's own sensitivity option (1.2) */
-#define MAXX 25224
-#define MAXY 15150
+#define MAXX 25980
+#define MAXY 15604
 #define STOP 5120
 #define NUDGE 36864 /* most the aim can be moved off a locked target: 9 degrees */
 #define FLICK 4      /* game steps */
@@ -48,6 +48,13 @@ __attribute__((section(".text.hook"),naked)) void inject(void){
 __attribute__((section(".text.hook"),naked)) void turn(void){
   __asm__("stmdb sp!,{r1-r4,r6,lr}\n add r1,sp,#12\n mov r0,r10\n bl aim\n mov r0,r10\n ldmia sp!,{r1-r4,r6,pc}\n");
 }
+/* at 0x0202436C, right after the game has turned the aim: point the camera the same way in the same step. The game lets it
+   trail behind, and the crosshair, drawn where the aim is, then slides about with every correction. */
+__attribute__((section(".text.hook"),used)) int follow(u8*p){
+  int i; if(p==LOCAL && st->act && H(p+0xda) && !(W(p+0x4c4)&0xe00)) for(i=0;i<12;i+=4) W(p+0x4c+i)=W(p+0x9c+i);
+  return W(p+0x4c4);
+}
+__attribute__((section(".text.hook"),naked)) void turned(void){ __asm__("mov r0,r10\n b follow\n"); }
 /* lock-on is for the story and for matches where everyone else is a bot */
 static int solo(void){ return B(0x020E78FC)==2 || (B(0x020E7902) && B(0x020E7902)+1==B(0x020E78FF)); }
 static int wants(u8*p){ return solo() && !(H(0x04000130)&0x100) && H(p+0xda) && p[0x4ce]!=4 && !(W(p+0x4c4)&0xe00); }
@@ -104,7 +111,8 @@ static int angle(int s,int c){ /* atan2 in 1/4096 degree */
   else { int sw=a>c; r=sw?fdiv(c,a):fdiv(a,c); v=(r*(184320+(64061*(4096-r)>>12)))>>12; if(sw) v=(90<<12)-v; }
   return s<0?-v:v;
 }
-static int ease(int e){ int v=ab(e)>12288?e/2:e; return v>40960?40960:v<-40960?-40960:v; }
+/* follow a locked target: three quarters of a small gap each step, so a jittery target shakes the view less than itself */
+static int ease(int e){ int v=ab(e)>12288?e/2+(e<0?-3072:3072):e*3/4; return v>40960?40960:v<-40960?-40960:v; }
 __attribute__((section(".text.hook"),used)) void aim(u8*p,int*a){
   struct S*s=st; int u[2],o[3],n[3],i,m,k; if(p!=LOCAL) return;
   if(!s->act){ s->tgt=0; return; }
@@ -139,7 +147,7 @@ __attribute__((section(".text.hook"),used)) void aim(u8*p,int*a){
   k=2700+(1396*m>>12);
   i=0; if(m && solo()){ find(p,0,0,60); if(s->near<60) i=96; } /* a little drag when crossing an enemy, eased in and out */
   s->drag+=(i-s->drag)>>2; k=k*(256-s->drag)>>8;
-  a[0]=-((u[0]*k>>12)*((MAXX+s->ramp*528)>>3)>>9);
+  a[0]=-((u[0]*k>>12)*((MAXX+s->ramp*544)>>3)>>9);
   a[1]=-((u[1]*k>>12)*(MAXY>>3)>>9);
 }
 /* Y: missiles, and back to the weapon before. A: beam, then every special weapon. R1, R3: all of them. */
@@ -386,11 +394,4 @@ __attribute__((section(".text.hook"),used)) void hook(volatile u16*p){
   if(!wants(me)) s->tgt=0; /* letting go forgets the target */
   reticle();
   if(!s->act){ s->f[0]=s->f[1]=0; if(wants(me)){ s->act=1; s->tx=s->ty=0; } }
-  if(s->act) s->view=8; else if(s->view) s->view--;
-  /* bring the camera along with the crosshair; the game lets it trail behind */
-  if(s->view && H(me+0xda) && !(W(me+0x4c4)&0xe00)){
-    int*g=(int*)(me+0x9c),*v=(int*)(me+0x4c);
-    for(i=0;i<3;i++) v[i]+=(g[i]-v[i])*7>>3;
-    fnorm(v,v);
-  }
 }

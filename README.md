@@ -34,9 +34,10 @@ It is a set of cheat codes that you import into the emulator. It changes nothing
 
 ## What it does
 
-- **Smooth right-stick aim.** Steady speed at every tilt, fine control near the middle, fast turns at the edge, and it stops dead when you let go. The camera follows the crosshair closely.
+- **Smooth right-stick aim.** Steady speed at every tilt, fine control near the middle, fast turns at the edge, and it stops dead when you let go. The camera turns together with the crosshair.
 - **Steady camera.** The view no longer bounces while you walk, tilts when you sidestep, dips when you land, shakes from hits and explosions, or drifts when you stand still.
 - **Still visor.** The energy bar, icons and helmet frame no longer slide with every turn. With lock-on that used to look like shaking, because following a target means many small turns.
+- **Still crosshair.** The crosshair stays in the middle of the screen while you turn or follow a target. In the original game the camera trails behind the aim, so the crosshair slides around.
 - **Lock-on.** Hold L2 to turn to the nearest visible target and follow it, in the spirit of the first *Metroid Prime*. While locked, push the right stick gently to move your aim a little off the middle of the target (up to about 9 degrees); let go and it springs back. A quick flick left, right, up or down jumps to the next target on that side. Let go of L2 to release.
 - **The crosshair shows the lock.** Red: locked on. Amber: locked, but something is in the way. (Trace's crosshair is already red, so his turns white.)
 - **All weapons on buttons.** Y switches missiles on and off. A steps through the power beam and every special weapon you have picked up. Weapons without ammo are skipped.
@@ -108,6 +109,7 @@ Online play goes through a fan-run server and is set up in the emulator, not by 
 
 Not every test was repeated for every version:
 
+- **1.3.1:** all seven hunters, every weapon and morph ball button, the jump check, turning speed, lock-on accuracy, and short runs in two story rooms, all in the test lab. On the AYN Thor: one recording in the story, locked on to an enemy, with the crosshair in the same place in 306 of 310 frames and one game pixel off in 4. Not played online yet.
 - **1.3.0:** all seven hunters, every weapon and morph ball button, the jump check, the lock-on aim shift, camera and visor movement before and after, and short runs in two story rooms, all in the test lab. On the AYN Thor: a short check in the story, with the visor position read from every frame of a recording. Not played online yet.
 - **1.2.0:** lock-on with all seven hunters, the aim shift and target switching with one of them, random button mashing, the jump check and short runs in three story rooms in the test lab, and a bot match on the AYN Thor (62 frames a second, no late frames). Not played online yet.
 - **1.1.2:** all seven hunters, random button mashing followed by a check of every weapon and morph ball button, two story rooms, and a bot match on the AYN Thor (62 frames a second, no late frames).

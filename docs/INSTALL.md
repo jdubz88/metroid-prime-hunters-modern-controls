@@ -76,7 +76,7 @@ Start **Multiplayer > Multi-card play > Create game**, add a bot with X and pres
 | The view jumps or drifts | Check the right-stick values in step 3, above all "Short swipes" off. |
 | A does not press OK | The Power beam action must be at 85, 28. |
 | L2 does not lock | Lock-on works only in the story and in matches with nobody but bots, not with the Imperialist, and not through walls. |
-| Too fast or too slow | Change Sensitivity in step 3. Version 1.3.0 turns about 12% slower than 1.2.0 at the same setting. |
+| Too fast or too slow | Change Sensitivity in step 3. At the same setting, 1.3.1 turns about 3% faster than 1.3.0 and about 9% slower than 1.2.0. |
 
 ## Coming from an older version
 

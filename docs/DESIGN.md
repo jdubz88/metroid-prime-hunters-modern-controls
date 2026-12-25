@@ -39,6 +39,8 @@ Since 1.3.0 the hook also does this for the local player in every game step:
 - It clears the shake strength (`+0x644`, set by hits and explosions), the landing dip (`+0x44C`) and the sideways and forward tilt angles (`+0x684`, `+0x688`). The game adds a little tilt again before it draws, so a trace of it can remain.
 - It holds the count of steps without input (`+0x408`) at 30. From 60 on the game lets the view drift.
 
+**Still crosshair.** The crosshair is drawn where the aim points (`+0x9C`), but the camera direction (`+0x4C`) trails behind it, so every turn or lock-on correction pushes the crosshair off the middle. `turned` is called at `0x0202436C`, right after the game has turned the aim, and `follow()` sets the camera direction equal to the aim in the same step, for the local player only. While locked, `ease()` closes three quarters of a small gap per step, so a jittery target shakes the view less than itself.
+
 **Still visor.** Two routines (`0x0202858C` sideways, `0x02027DF0` up and down) turn the average of the last turns into a visor offset of up to 8 pixels each way, and the icons and bars follow it. The code replaces `asr r1,r1,#14` in both (`0x020285A4`, `0x02027E08`) with `mov r1,#0`, so the offset is always zero.
 
 ## Lock-on

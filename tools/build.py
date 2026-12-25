@@ -16,6 +16,7 @@ NAME = 'metroid-prime-hunters-modern-controls'
 CODE, STATE, VERSION = 0x02001800, 0x02003E00, 0x02003DFC   # where the code, its variables and its version word live
 CODE_LIMIT, STATE_WORDS = 0x25F0, 72
 TOUCH, INJECT, TURN, KEYS, SHIP = 0x02029794, 0x0202A0B8, 0x0202433C, 0x02029A30, 0x02103740   # patched places
+TURNED = 0x0202436C                           # right after the game has turned the aim; loads the player's flags
 HUD_X, HUD_Y = 0x020285A4, 0x02027E08   # turning speed becomes the visor's offset here; mov r1,#0 keeps the visor still
 WIDESCREEN = '''52110FFC E5991664 02110FFC E3A01090 D2000000 00000000
 5211C638 E59A1664 0211C638 E3A01090 D2000000 00000000
@@ -71,14 +72,14 @@ def link(elf):
 
 
 def codes(code, sym):
-    version = zlib.crc32(code + struct.pack('<2I', HUD_X, HUD_Y)) | 1   # patches count too: a save state may hold an older version
+    version = zlib.crc32(code + struct.pack('<3I', HUD_X, HUD_Y, TURNED)) | 1   # patches count too: a save state may hold an older version
     code += b'\0' * (-len(code) % 8)
     w = struct.unpack(f'<{len(code) // 4}I', code)
     lines = [(0x60000000 | VERSION, version), (0xE0000000 | CODE, len(code))]           # only if not loaded yet: copy it
     lines += [(w[i], w[i + 1]) for i in range(0, len(w), 2)]
     lines += [(STATE + 4 * i, 0) for i in range(STATE_WORDS)]
     lines += [(KEYS, bl(KEYS, CODE + sym['keys'])), (TURN, bl(TURN, CODE + sym['turn'])),
-              (INJECT, bl(INJECT, CODE + sym['inject'])), (HUD_X, 0xE3A01000), (HUD_Y, 0xE3A01000),
+              (INJECT, bl(INJECT, CODE + sym['inject'])), (TURNED, bl(TURNED, CODE + sym['turned'])), (HUD_X, 0xE3A01000), (HUD_Y, 0xE3A01000),
               (TOUCH, bl(TOUCH, CODE)), (VERSION, version), (0xD2000000, 0)]
     lines += [(0x50000000 | SHIP, 0xE92D4000), (0x50000000 | SHIP + 4, 0xE24DD004), (0x50000000 | SHIP + 8, 0xE5903000),
               (SHIP, bl(SHIP, CODE + sym['probe'], link=False)), (0xD2000000, 0)]       # gunship code, when it is loaded
@@ -88,10 +89,10 @@ def codes(code, sym):
 def check_arm9(path):
     data = pathlib.Path(path).read_bytes()
     want = {TOUCH: bl(TOUCH, 0x020524F8), INJECT: 0xE1A06004, TURN: 0xE1A0000A, KEYS: 0xE1A00800,
-            HUD_X: 0xE1A01741, HUD_Y: 0xE1A01741}
+            HUD_X: 0xE1A01741, HUD_Y: 0xE1A01741, TURNED: 0xE59A04C4}
     for base in (0x02004000, 0x02000000):
         if all(a - base + 4 <= len(data) and struct.unpack_from('<I', data, a - base)[0] == v for a, v in want.items()):
-            return print('ARM9 check: all six patched instructions match')
+            return print('ARM9 check: all seven patched instructions match')
     sys.exit('ARM9 check FAILED: this is not a decompressed ARM9 of the USA Rev 0 game')
 
 
