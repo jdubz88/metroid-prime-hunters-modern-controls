@@ -87,6 +87,7 @@ Online play goes through a fan-run server and is set up in the emulator, not by 
 
 Not every test was repeated for every version:
 
+- **1.2.0:** lock-on, the aim shift and target switching with all seven hunters, random button mashing, the jump check and short runs in three story rooms in the test lab, and a bot match on the AYN Thor (62 frames a second, no late frames). Not played online yet.
 - **1.1.2:** all seven hunters, random button mashing followed by a check of every weapon and morph ball button, two story rooms, and a bot match on the AYN Thor (62 frames a second, no late frames).
 - **The build just before 1.1.2:** all 66 story rooms.
 - **1.1.0:** the arenas and modes. (This page used to say that 1.1.0 also repeated the story rooms. That run turned out to be empty.)
