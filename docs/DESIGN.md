@@ -28,6 +28,8 @@ A program that knows the real stick position can skip the pen. If the word at `0
 
 Touches at a few exact points are the mapped buttons. They are recognised by position: morph ball `230,172`, missiles `118,28`, power beam and OK `85,28`, next weapon `232,32` and `231,30`, scan visor `128,170`, scan OK `128,138`.
 
+The game also jumps on a double tap, which it sees as a second touch 3 to 7 game steps after the last one, anywhere on the screen. A stick press or a quick flick would set that off, so `inject()` clears the flag (`0x20` at `+0x34` of the player's input) for the local player. Every console works out double taps for all players from the touches it receives, so `hook()` also holds a new touch back until 9 steps have passed, and `pen()` keeps a flick as one touch. The jump button is not affected. "Scan OK" only touches the screen while a message is open.
+
 ## Lock-on
 
 While L2 (the DS R button) is held, `find()` walks the entity list from the local player (`+0x14` is the next entry) and scores every target by angle first and distance second. A target must be:

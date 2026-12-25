@@ -36,7 +36,7 @@ Read this if you are an AI agent installing, checking or changing this mod for a
 6. Back > Controller touch mapping:
 
    ```yaml
-   right_stick_aim: {center: [128, 96], horizontal_range: 200, vertical_range: 90, sensitivity_percent: 200, short_swipes_from_center: false}
+   right_stick_aim: {center: [128, 96], horizontal_range: 200, vertical_range: 90, sensitivity_percent: 150, short_swipes_from_center: false}
    actions:            # name: [Android button, x, y] in DS touch pixels
      Morph ball:   [BUTTON_X, 230, 172]
      Missiles:     [BUTTON_Y, 118, 28]

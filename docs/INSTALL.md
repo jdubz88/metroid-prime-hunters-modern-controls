@@ -28,7 +28,7 @@ In the game press **Back** and open **Controller touch mapping**.
 | Center | X 128, Y 96 |
 | Horizontal range | 200 DS pixels |
 | Vertical range | 90 DS pixels |
-| Sensitivity | 200% (this is your aim speed; change it to taste) |
+| Sensitivity | 150% (this is your aim speed; 200% turns about twice as fast at full tilt, 125% is slower) |
 | Short swipes from center | off |
 
 **Actions** (each one is a button that touches one point of the DS screen)

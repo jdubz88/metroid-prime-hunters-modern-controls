@@ -1,6 +1,6 @@
 #pragma clang section text=".text.hook"
 typedef short s16; typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
-struct S { int act, tx, ty, mode, rdown, moved, cnt, hold, prx, pry, ox, oy, bx, by, spare[2], kind, n, wi;
+struct S { int act, tx, ty, mode, rdown, moved, cnt, hold, prx, pry, ox, oy, bx, by, since, was, kind, n, wi;
            int f[2], ramp, lost, flk, near, view; u8*tgt; int a, pe, bn, qx, qy, eat, lk;
            /* touch-only screens (gunship): boxes found, selection */ int cap, np, ph, ct, act2, wait, cx, cy, sel, keep; u8 box[24][4];
            /* where the app's pen should be by now, 1/256 pixel */ int q[2], drag, sure; };
@@ -16,6 +16,7 @@ struct M { volatile int live; volatile s16 x,y; volatile int r[2]; };
 #define LOCAL ((u8*)(0x020DA714+0xF30*B(0x020D9CB8)))
 #define OWNED H(LOCAL+0x4d2)
 #define NET (B(0x020E4A04)==14)
+#define BOX B(0x020DE654)            /* a message is up: scan text, notice, yes/no */
 #define LONG (H(0x020D8BD4)>2) /* the last game step took three screen refreshes instead of two */
 #define fdot ((int(*)(int*,int*))0x02080e7c)
 #define flen ((int(*)(int*))0x02080d78)
@@ -33,8 +34,10 @@ enum { OTHER, SCAN, NEXT, MISS, BEAM, WPN };
 static inline int ab(int a){ return a<0?-a:a; }
 __attribute__((section(".text.hook"),naked)) void entry(void){ __asm__("b hook\n"); }
 __attribute__((section(".text.hook"),naked)) void inject(void){
-  __asm__("mov r6,r4\n ldr r0,1f\n ldr r1,[r0]\n cmp r1,#0\n bxeq lr\n ldr r1,2f\n ldrb r1,[r1]\n cmp r1,r5\n bxne lr\n"
-          "ldr r1,[r0,#4]\n strh r1,[r7,#42]\n ldr r1,[r0,#8]\n strh r1,[r7,#44]\n mov r1,#40\n strh r1,[r7,#50]\n ldrb r1,[r7,#0x34]\n bic r1,r1,#32\n strb r1,[r7,#0x34]\n bx lr\n"
+  /* bit 32 = "double tap", which jumps: never for us, the pen here is a stick or a button */
+  __asm__("mov r6,r4\n ldr r1,2f\n ldrb r1,[r1]\n cmp r1,r5\n bxne lr\n ldrb r1,[r7,#0x34]\n bic r1,r1,#32\n strb r1,[r7,#0x34]\n"
+          "ldr r0,1f\n ldr r1,[r0]\n cmp r1,#0\n bxeq lr\n"
+          "ldr r1,[r0,#4]\n strh r1,[r7,#42]\n ldr r1,[r0,#8]\n strh r1,[r7,#44]\n mov r1,#40\n strh r1,[r7,#50]\n bx lr\n"
           "1: .word %c0\n2: .word 0x020D9CB8\n" :: "i"(STATE));
 }
 /* at 0x0202433C: r4 = turn left/right, r6 = look up/down, r10 = player */
@@ -200,7 +203,8 @@ static void pen(volatile u16*p){
   /* what the pen does */
   if(s->mode==AIM){
     if(out){ s->mode=BTN; s->kind=kind; s->n=0; s->bx=x; s->by=y; goto lift; }
-    if(!down && (!s->moved || s->cnt>10)){ s->mode=PASS; s->act=0; return; }
+    if(!down && ((!s->moved && (!NET || BOX)) || s->cnt>10)){ /* in play, a quick flick stays one touch */
+      s->mode=PASS; s->act=0; return; }
     if(in && !NET){ s->ox=x; s->oy=y; }
     p[0]=s->ox; p[1]=s->oy; p[2]=1; p[3]=0; return;
   }
@@ -208,7 +212,8 @@ btn:
   s->n++;
   if(s->kind>=MISS){ if(s->n==1) weapon(s->kind);
   } else if(s->kind==SCAN){ if(s->n<=24) goto press; }
-  else if(s->kind==NEXT){ /* OK, then the next-page arrow */
+  else if(s->kind==NEXT){ /* OK, then the next-page arrow; nothing at all without a message */
+    if(NET && !BOX) goto lift;
     if(s->n==3) goto lift;
     if(s->n<=5){ s->bx=s->n<3?128:185; s->by=s->n<3?142:141; goto press; }
     if(down) goto lift; }
@@ -222,7 +227,6 @@ press:
   p[0]=s->bx; p[1]=s->by; p[2]=1; p[3]=0;
 }
 #define PLAYING (B(0x020E4A04)==14)
-#define BOX B(0x020DE654)            /* a message is up: scan text, notice, yes/no */
 #define MAP (B(0x020DE748)==3)       /* START screen */
 #define QUIT (H(0x020DEA7E)==2)      /* its "Quit game?" question */
 /* pressed buttons, on their way into the game: Thor A = confirm and B = back in menus */
@@ -360,6 +364,12 @@ __attribute__((section(".text.hook"),used)) void hook(volatile u16*p){
   struct S*s=st; u8*me=LOCAL; int i;
   if(pad->live){ pad->live--; if(pad->x>=0 && p[2]!=1){ p[0]=pad->x; p[1]=pad->y; p[2]=1; p[3]=0; } }
   if(!ship(p) && !boxes(p)) pen(p);
+  /* Every console works out double taps (= jump) from the touches it gets: a second touch 3 to 7 steps after the last one.
+     Hold ours back until that has passed, so other players never see a jump either. */
+  i=p[2]==1 && !p[3];
+  if(NET && !BOX && i && !s->was && s->since<9) p[2]=i=0;
+  if(i && !s->was) s->since=0; else if(s->since<99) s->since++;
+  s->was=i;
   if(H(me)!=25 || !B(0x020E78FC)){ s->tgt=0; s->act=0; reticle(); return; }
   if(!wants(me)) s->tgt=0; /* letting go forgets the target */
   reticle();
