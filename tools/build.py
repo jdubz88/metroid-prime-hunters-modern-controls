@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Modern Controls cheat for Metroid Prime Hunters (USA, Rev 0) from src/hook.c.
+"""Build the JDubs Mod cheat for Metroid Prime Hunters (USA, Rev 0) from src/hook.c.
 
     python3 tools/build.py                       write release/*.xml, *.txt and *.mch
     python3 tools/build.py --check               build in memory and compare with release/
@@ -16,6 +16,7 @@ NAME = 'metroid-prime-hunters-modern-controls'
 CODE, STATE, VERSION = 0x02001800, 0x02003E00, 0x02003DFC   # where the code, its variables and its version word live
 CODE_LIMIT, STATE_WORDS = 0x25F0, 72
 TOUCH, INJECT, TURN, KEYS, SHIP = 0x02029794, 0x0202A0B8, 0x0202433C, 0x02029A30, 0x02103740   # patched places
+HUD_X, HUD_Y = 0x020285A4, 0x02027E08   # turning speed becomes the visor's offset here; mov r1,#0 keeps the visor still
 WIDESCREEN = '''52110FFC E5991664 02110FFC E3A01090 D2000000 00000000
 5211C638 E59A1664 0211C638 E3A01090 D2000000 00000000
 92110820 00001555 12110820 00001C72 D2000000 00000000'''
@@ -70,14 +71,15 @@ def link(elf):
 
 
 def codes(code, sym):
-    version = zlib.crc32(code) | 1
+    version = zlib.crc32(code + struct.pack('<2I', HUD_X, HUD_Y)) | 1   # patches count too: a save state may hold an older version
     code += b'\0' * (-len(code) % 8)
     w = struct.unpack(f'<{len(code) // 4}I', code)
     lines = [(0x60000000 | VERSION, version), (0xE0000000 | CODE, len(code))]           # only if not loaded yet: copy it
     lines += [(w[i], w[i + 1]) for i in range(0, len(w), 2)]
     lines += [(STATE + 4 * i, 0) for i in range(STATE_WORDS)]
     lines += [(KEYS, bl(KEYS, CODE + sym['keys'])), (TURN, bl(TURN, CODE + sym['turn'])),
-              (INJECT, bl(INJECT, CODE + sym['inject'])), (TOUCH, bl(TOUCH, CODE)), (VERSION, version), (0xD2000000, 0)]
+              (INJECT, bl(INJECT, CODE + sym['inject'])), (HUD_X, 0xE3A01000), (HUD_Y, 0xE3A01000),
+              (TOUCH, bl(TOUCH, CODE)), (VERSION, version), (0xD2000000, 0)]
     lines += [(0x50000000 | SHIP, 0xE92D4000), (0x50000000 | SHIP + 4, 0xE24DD004), (0x50000000 | SHIP + 8, 0xE5903000),
               (SHIP, bl(SHIP, CODE + sym['probe'], link=False)), (0xD2000000, 0)]       # gunship code, when it is loaded
     return '\n'.join('%08X %08X' % l for l in lines)
@@ -85,10 +87,11 @@ def codes(code, sym):
 
 def check_arm9(path):
     data = pathlib.Path(path).read_bytes()
-    want = {TOUCH: bl(TOUCH, 0x020524F8), INJECT: 0xE1A06004, TURN: 0xE1A0000A, KEYS: 0xE1A00800}
+    want = {TOUCH: bl(TOUCH, 0x020524F8), INJECT: 0xE1A06004, TURN: 0xE1A0000A, KEYS: 0xE1A00800,
+            HUD_X: 0xE1A01741, HUD_Y: 0xE1A01741}
     for base in (0x02004000, 0x02000000):
         if all(a - base + 4 <= len(data) and struct.unpack_from('<I', data, a - base)[0] == v for a, v in want.items()):
-            return print('ARM9 check: all four patched instructions match')
+            return print('ARM9 check: all six patched instructions match')
     sys.exit('ARM9 check FAILED: this is not a decompressed ARM9 of the USA Rev 0 game')
 
 
@@ -96,17 +99,17 @@ def outputs(controls):
     one = lambda s: ' '.join(s.split())
     x = f'''<?xml version="1.0" encoding="UTF-8"?>
 <codelist>
-<name>Metroid Prime Hunters - Modern Controls</name>
+<name>Metroid Prime Hunters - JDubs Mod</name>
 <game>
 	<name>Metroid Prime - Hunters (USA)</name>
 	<gameid>AMHE E18D1857</gameid>
 	<date>2026/12/24 00:00</date>
 	<folder>
-		<name>Modern Controls</name>
+		<name>JDubs Mod</name>
 		<allowedon>0</allowedon>
 		<cheat>
-			<name>Modern Controls (aim, buttons, lock-on)</name>
-			<note>Smooth right-stick aim, buttons for every screen, lock-on in story and bot matches.</note>
+			<name>JDubs Mod (aim, buttons, lock-on, calm camera)</name>
+			<note>Smooth right-stick aim, buttons for every screen, steady camera, lock-on in story and bot matches.</note>
 			<codes>{one(controls)}</codes>
 		</cheat>
 		<cheat>
@@ -120,8 +123,8 @@ def outputs(controls):
 '''
     xml.dom.minidom.parseString(x.encode())
     t = ('Metroid Prime Hunters (USA, Rev 0, AMHE E18D1857) - Action Replay codes\n\n'
-         f'[Modern Controls]\n{controls}\n\n[Widescreen 16:9]\n{WIDESCREEN}\n')
-    m = (f'CAT 0 Modern Controls\n\nCODE 1 Modern Controls (aim, buttons, lock-on)\n{controls}\n\n'
+         f'[JDubs Mod]\n{controls}\n\n[Widescreen 16:9]\n{WIDESCREEN}\n')
+    m = (f'CAT 0 JDubs Mod\n\nCODE 1 JDubs Mod (aim, buttons, lock-on, calm camera)\n{controls}\n\n'
          f'CODE 1 Widescreen (16:9)\n{WIDESCREEN}\n')              # melonDS on a computer
     return {f'{NAME}.xml': x, f'{NAME}.txt': t, f'{NAME}.mch': m}
 

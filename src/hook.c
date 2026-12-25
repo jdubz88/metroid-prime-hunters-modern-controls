@@ -28,8 +28,8 @@ struct M { volatile int live; volatile s16 x,y; volatile int r[2]; };
 #define equip ((int(*)(u8*,int,int))0x0200c5fc) /* the game's own weapon switch; 0 = not owned or no ammo */
 #define wall ((int(*)(int,int,int,int,int,int,int,int*,int,int))0x021188ec)
 /* top speeds, 1/4096 degree per game step (30 a second), before the game's own sensitivity option (1.2) */
-#define MAXX 28664
-#define MAXY 17216
+#define MAXX 25224
+#define MAXY 15150
 #define STOP 5120
 #define NUDGE 36864 /* most the aim can be moved off a locked target: 9 degrees */
 #define FLICK 4      /* game steps */
@@ -139,7 +139,7 @@ __attribute__((section(".text.hook"),used)) void aim(u8*p,int*a){
   k=2700+(1396*m>>12);
   i=0; if(m && solo()){ find(p,0,0,60); if(s->near<60) i=96; } /* a little drag when crossing an enemy, eased in and out */
   s->drag+=(i-s->drag)>>2; k=k*(256-s->drag)>>8;
-  a[0]=-((u[0]*k>>12)*((MAXX+s->ramp*600)>>3)>>9);
+  a[0]=-((u[0]*k>>12)*((MAXX+s->ramp*528)>>3)>>9);
   a[1]=-((u[1]*k>>12)*(MAXY>>3)>>9);
 }
 /* Y: missiles, and back to the weapon before. A: beam, then every special weapon. R1, R3: all of them. */
@@ -381,6 +381,8 @@ __attribute__((section(".text.hook"),used)) void hook(volatile u16*p){
   s->was=i;
   if(H(me)!=25 || !B(0x020E78FC)){ s->tgt=0; s->act=0; reticle(); return; }
   W(me+0xfc)=256<<12; /* step phase of the walk; the game's next +14 makes it 270 degrees, where the bobbing is zero */
+  W(me+0x644)=W(me+0x44c)=W(me+0x684)=W(me+0x688)=0; /* no hit shake, landing dip, sideways or forward tilt */
+  if(H(me+0x408)>30) H(me+0x408)=30; /* steps without input: from 60 on the game lets the view drift */
   if(!wants(me)) s->tgt=0; /* letting go forgets the target */
   reticle();
   if(!s->act){ s->f[0]=s->f[1]=0; if(wants(me)){ s->act=1; s->tx=s->ty=0; } }

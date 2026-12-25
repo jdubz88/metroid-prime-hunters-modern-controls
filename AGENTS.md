@@ -6,6 +6,7 @@ Read this if you are an AI agent installing, checking or changing this mod for a
 
 | Item | Value |
 |---|---|
+| Name | The JDubs Mod. Up to version 1.2.0 it was called "Modern Controls"; the repository and file names still say so. |
 | What it is | Two Action Replay codes for a DS emulator. No ROM patch, nothing is written to the save. |
 | Game | Metroid Prime Hunters, USA, Rev 0 |
 | Game ID in cheat files | `AMHE E18D1857` (game code + inverted header CRC). Reject any other value. |
@@ -32,7 +33,7 @@ Read this if you are an AI agent installing, checking or changing this mod for a
 2. Verify the download against `SHA256SUMS.txt` from the same release.
 3. Copy the XML to the device, for example `adb push metroid-prime-hunters-modern-controls.xml /sdcard/Download/`.
 4. In PitahayaDS: Settings > Cheats > Import cheats > the file.
-5. Start the game, then Back > Cheats > **Modern Controls** folder. Tick `Modern Controls (aim, buttons, lock-on)`, and `Widescreen (16:9)` if the user wants it. Read the ticks back from a screenshot; a tap right after the page opens can be lost. Restart the game afterwards.
+5. Start the game, then Back > Cheats > **JDubs Mod** folder (called "Modern Controls" up to 1.2.0). Tick `JDubs Mod (aim, buttons, lock-on, calm camera)`, and `Widescreen (16:9)` if the user wants it. Read the ticks back from a screenshot; a tap right after the page opens can be lost. Restart the game afterwards.
 6. Back > Controller touch mapping:
 
    ```yaml

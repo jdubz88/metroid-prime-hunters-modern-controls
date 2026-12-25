@@ -1,4 +1,4 @@
-// Modern Controls for Metroid Prime Hunters: right stick and extra buttons for the official melonDS on a Mac.
+// The JDubs Mod for Metroid Prime Hunters: right stick and extra buttons for the official melonDS on a Mac.
 // Loaded into melonDS by the launcher. It opens nothing on the network and changes no file; it only writes the
 // controller's state to 16 bytes of the emulated DS memory, where the cheat code reads it.
 #import <Foundation/Foundation.h>

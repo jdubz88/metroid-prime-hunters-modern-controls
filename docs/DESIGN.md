@@ -34,6 +34,13 @@ Only the aiming pen is held back between touches, never a button: a held-back bu
 
 **Steady camera.** Walking makes the view, the aim point and the gun bounce with the cosine of a step phase (`+0xFC` of the player, 1/4096 degree, 270 to 450). The hook sets it to 256 for the local player; the game adds 14, and at 270 degrees the cosine is zero.
 
+Since 1.3.0 the hook also does this for the local player in every game step:
+
+- It clears the shake strength (`+0x644`, set by hits and explosions), the landing dip (`+0x44C`) and the sideways and forward tilt angles (`+0x684`, `+0x688`). The game adds a little tilt again before it draws, so a trace of it can remain.
+- It holds the count of steps without input (`+0x408`) at 30. From 60 on the game lets the view drift.
+
+**Still visor.** Two routines (`0x0202858C` sideways, `0x02027DF0` up and down) turn the average of the last turns into a visor offset of up to 8 pixels each way, and the icons and bars follow it. The code replaces `asr r1,r1,#14` in both (`0x020285A4`, `0x02027E08`) with `mov r1,#0`, so the offset is always zero.
+
 ## Lock-on
 
 While L2 (the DS R button) is held, `find()` walks the entity list from the local player (`+0x14` is the next entry) and scores every target by angle first and distance second. A target must be:

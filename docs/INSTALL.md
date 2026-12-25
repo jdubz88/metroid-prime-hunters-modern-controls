@@ -12,8 +12,8 @@ You need your own copy of the **USA, first release (Rev 0)** game. In PitahayaDS
 
 1. Download `metroid-prime-hunters-modern-controls.xml` from the [Releases](../../../releases) page to your device.
 2. In PitahayaDS open **Settings > Cheats > Import cheats** and pick the file.
-3. Start the game. Press **Back** and open **Cheats > Modern Controls**.
-4. Tick **Modern Controls (aim, buttons, lock-on)**. For a 16:9 picture also tick **Widescreen (16:9)**.
+3. Start the game. Press **Back** and open **Cheats > JDubs Mod**.
+4. Tick **JDubs Mod (aim, buttons, lock-on, calm camera)**. For a 16:9 picture also tick **Widescreen (16:9)**.
 5. If an older copy of this mod or another aiming cheat is in the list, untick it. Never run two at once.
 6. Leave the cheat pages with **Back**, which is what saves the ticks. Then close the game and start it again. Importing a newer file can clear earlier ticks, so check them after an update.
 
@@ -76,11 +76,11 @@ Start **Multiplayer > Multi-card play > Create game**, add a bot with X and pres
 | The view jumps or drifts | Check the right-stick values in step 3, above all "Short swipes" off. |
 | A does not press OK | The Power beam action must be at 85, 28. |
 | L2 does not lock | Lock-on works only in the story and in matches with nobody but bots, not with the Imperialist, and not through walls. |
-| Too fast or too slow | Change Sensitivity in step 3. |
+| Too fast or too slow | Change Sensitivity in step 3. Version 1.3.0 turns about 12% slower than 1.2.0 at the same setting. |
 
-## Coming from version 1.0.0
+## Coming from an older version
 
-Import the new file, untick the old **Modern Controls** entry, tick the new one, and restart the game. The stick and button settings stay the same.
+Import the new file, untick the old **Modern Controls** entry (the name until 1.2.0), tick **JDubs Mod**, and restart the game. The stick and button settings stay the same.
 
 ## Undo
 

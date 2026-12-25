@@ -1,6 +1,6 @@
 # Credits
 
-## Modern Controls for *Metroid Prime Hunters*
+## The JDubs Mod for *Metroid Prime Hunters*
 
 **Created by Joshua Westad.** Published as SteelTigerZero.
 

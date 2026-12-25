@@ -1,6 +1,6 @@
-# Modern Controls for *Metroid Prime Hunters*
+# The JDubs Mod for *Metroid Prime Hunters*
 
-by SteelTigerZero
+Modern twin-stick controls, lock-on and a steady camera, by SteelTigerZero. (Up to version 1.2.0 this mod was called "Modern Controls".)
 
 Play *Metroid Prime Hunters* (Nintendo DS) like a modern twin-stick shooter: move with the left stick, aim with the right stick, hold a trigger to lock on, and use buttons for everything that used to need the touchscreen. The touchscreen still works whenever you want it.
 
@@ -12,10 +12,31 @@ It is a set of cheat codes that you import into the emulator. It changes nothing
 - **I am an AI agent, or I want my AI agent to set this up:** use [AGENTS.md](AGENTS.md).
 - **I want to know how it works:** see [docs/DESIGN.md](docs/DESIGN.md).
 
+## Why use it
+
+*Hunters* was built for a stylus. You held the DS in one hand, aimed with the pen in the other, and tapped small icons to change weapons. On a handheld with two sticks that is awkward, and it can make your hands cramp. The JDubs Mod changes the whole game to suit a controller:
+
+| In the original game | With the JDubs Mod |
+|---|---|
+| Aim by dragging a pen on the touchscreen | Aim with the right stick: an even speed, fine control near the middle, and it stops when you let go |
+| Keep every moving enemy in your sights by hand | Hold L2 to lock on, push the stick to adjust, flick it to switch targets |
+| Tap icons for missiles, special weapons, morph ball and scans | One button each; Y and A swap weapons without a menu |
+| Put the controller down to tap messages, menus and lobbies | Every screen works with buttons |
+| The view bounces, tilts, dips, shakes and drifts by itself | The camera moves when you or your lock-on move it |
+| The visor display slides around whenever you turn | The visor display stays still and is easy to read |
+| 4:3 picture | Optional 16:9 |
+
+**The parts work together.** Lock-on is easier to follow because the camera and the visor do not shake, small corrections are easier because the aim is even, and you never have to let go of the sticks to press something on the screen.
+
+**A calmer picture.** Camera shake, bobbing and drifting bother some players. This mod takes nearly all of that out. It is a comfort option, not a medical one: if a game makes you feel unwell, stop playing.
+
+**Low risk.** It changes no game files and not your save, and you can switch it off at any time.
+
 ## What it does
 
 - **Smooth right-stick aim.** Steady speed at every tilt, fine control near the middle, fast turns at the edge, and it stops dead when you let go. The camera follows the crosshair closely.
-- **Steady camera.** The view no longer bounces while you walk. Hits and landings still move it.
+- **Steady camera.** The view no longer bounces while you walk, tilts when you sidestep, dips when you land, shakes from hits and explosions, or drifts when you stand still.
+- **Still visor.** The energy bar, icons and helmet frame no longer slide with every turn. With lock-on that used to look like shaking, because following a target means many small turns.
 - **Lock-on.** Hold L2 to turn to the nearest visible target and follow it, in the spirit of the first *Metroid Prime*. While locked, push the right stick gently to move your aim a little off the middle of the target (up to about 9 degrees); let go and it springs back. A quick flick left, right, up or down jumps to the next target on that side. Let go of L2 to release.
 - **The crosshair shows the lock.** Red: locked on. Amber: locked, but something is in the way. (Trace's crosshair is already red, so his turns white.)
 - **All weapons on buttons.** Y switches missiles on and off. A steps through the power beam and every special weapon you have picked up. Weapons without ammo are skipped.
@@ -87,6 +108,7 @@ Online play goes through a fan-run server and is set up in the emulator, not by 
 
 Not every test was repeated for every version:
 
+- **1.3.0:** all seven hunters, every weapon and morph ball button, the jump check, the lock-on aim shift, camera and visor movement before and after, and short runs in two story rooms, all in the test lab. On the AYN Thor: a short check in the story, with the visor position read from every frame of a recording. Not played online yet.
 - **1.2.0:** lock-on with all seven hunters, the aim shift and target switching with one of them, random button mashing, the jump check and short runs in three story rooms in the test lab, and a bot match on the AYN Thor (62 frames a second, no late frames). Not played online yet.
 - **1.1.2:** all seven hunters, random button mashing followed by a check of every weapon and morph ball button, two story rooms, and a bot match on the AYN Thor (62 frames a second, no late frames).
 - **The build just before 1.1.2:** all 66 story rooms.
